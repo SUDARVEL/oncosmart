@@ -91,7 +91,7 @@ export default function SessionCompleteScreen() {
         showsVerticalScrollIndicator={false}
       >
         {finishedLevel ? (
-          <LevelMomentArt kind="complete" height={200} />
+          <LevelMomentArt height={200} />
         ) : (
           <View style={styles.badge}>
             <Ionicons name="checkmark" size={56} color="#FFFFFF" />

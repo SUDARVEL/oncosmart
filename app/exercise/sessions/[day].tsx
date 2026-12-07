@@ -253,7 +253,7 @@ export default function ExerciseSessionsScreen() {
       <Modal visible={showLevelStart} transparent animationType="fade" onRequestClose={() => markLevelIntroSeen(level)}>
         <View style={styles.levelStartBackdrop}>
           <View style={styles.levelStartCard}>
-            <LevelMomentArt kind="start" height={180} />
+            <LevelMomentArt height={180} />
             <Text style={styles.levelStartTitle}>{t('levelStart.title', { level })}</Text>
             <View style={styles.levelStartRow}>
               <View style={styles.levelStartIcon}>

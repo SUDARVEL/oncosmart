@@ -1,20 +1,34 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 
-const ART = {
-  complete: require('../../assets/level-moments/level-complete.jpg'),
-  start: require('../../assets/level-moments/level-start.jpg'),
-} as const;
+import { useAppStore } from '../../store/useAppStore';
+import { colors } from '../../theme/colors';
+
+const MALE_AVATAR = require('../../assets/avatars/male-avatar.png');
+const FEMALE_AVATAR = require('../../assets/avatars/female-avatar.png');
 
 type Props = {
-  kind: keyof typeof ART;
   height?: number;
 };
 
-/** Illustrated patient + caretaker used on level complete and fresh level start. */
-export function LevelMomentArt({ kind, height = 240 }: Props) {
+/** The person's chosen app avatar, shown when a level ends and when the next one opens. */
+export function LevelMomentArt({ height = 240 }: Props) {
+  const avatar = useAppStore((state) => state.avatar);
+  const source = avatar === 'female' ? FEMALE_AVATAR : MALE_AVATAR;
+
   return (
     <View style={[styles.frame, { height }]}>
-      <Image source={ART[kind]} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
+      <View
+        style={[
+          styles.halo,
+          {
+            width: height * 0.92,
+            height: height * 0.92,
+            borderRadius: height,
+          },
+        ]}
+      />
+      <Image source={source} style={styles.image} contentFit="contain" contentPosition="bottom center" />
     </View>
   );
 }
@@ -22,12 +36,15 @@ export function LevelMomentArt({ kind, height = 240 }: Props) {
 const styles = StyleSheet.create({
   frame: {
     width: '100%',
-    height: 240,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
+  },
+  halo: {
+    position: 'absolute',
+    backgroundColor: colors.cardSelectedBg,
   },
   image: {
-    width: '100%',
+    width: '46%',
     height: '100%',
   },
 });
