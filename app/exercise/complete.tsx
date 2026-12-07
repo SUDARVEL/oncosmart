@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LevelMomentArt } from '../../components/exercise/LevelMomentArt';
 import { SessionFeedbackModal } from '../../components/exercise/SessionFeedbackModal';
 import { BadgeCelebrationModal } from '../../components/growth/BadgeCelebrationModal';
 import { PressableScale } from '../../components/PressableScale';
@@ -85,9 +86,13 @@ export default function SessionCompleteScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.content}>
-        <View style={styles.badge}>
-          <Ionicons name="checkmark" size={56} color="#FFFFFF" />
-        </View>
+        {finishedLevel ? (
+          <LevelMomentArt kind="complete" />
+        ) : (
+          <View style={styles.badge}>
+            <Ionicons name="checkmark" size={56} color="#FFFFFF" />
+          </View>
+        )}
 
         <Text style={styles.title}>
           {finishedLevel
@@ -96,33 +101,19 @@ export default function SessionCompleteScreen() {
         </Text>
         <Text style={styles.subtitle}>
           {finishedLevel && hasNext
-            ? t('complete.levelUpAchievement', { nextLevel: next.level })
+            ? t('complete.levelUpLine', { nextLevel: next.level })
             : t('complete.subtitle')}
         </Text>
 
         {finishedLevel && hasNext ? (
-          <View style={styles.levelUpStack}>
-            <View style={[styles.infoCard, styles.infoCardTight]}>
-              <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>
-                {t('complete.levelUpDifficulty', { nextLevel: next.level })}
-              </Text>
-            </View>
-            <View style={[styles.infoCard, styles.infoCardTight]}>
-              <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>
-                {t('complete.levelUpEncouragement', { nextLevel: next.level })}
-              </Text>
-            </View>
-            <View style={[styles.infoCard, styles.infoCardTight]}>
-              <Ionicons name="lock-closed" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>
-                {t('complete.nextLevelUnlock', {
-                  level: next.level,
-                  when: formatUnlockTime(unlockAt),
-                })}
-              </Text>
-            </View>
+          <View style={styles.infoCard}>
+            <Ionicons name="time-outline" size={18} color={colors.buttonPrimary} />
+            <Text style={styles.infoText}>
+              {t('complete.nextLevelUnlock', {
+                level: next.level,
+                when: formatUnlockTime(unlockAt),
+              })}
+            </Text>
           </View>
         ) : hasNext ? (
           <View style={styles.infoCard}>

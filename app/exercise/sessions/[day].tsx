@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FlatList,
+  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -16,6 +17,7 @@ import { ExerciseSessionCard } from '../../../components/exercise/ExerciseSessio
 import { SkeletonBlock } from '../../../components/ui/SkeletonBlock';
 import type { ResolvedDayExercise } from '../../../lib/getDayExercises';
 import { ExerciseSafetyDisclaimerModal } from '../../../components/exercise/ExerciseSafetyDisclaimerModal';
+import { LevelMomentArt } from '../../../components/exercise/LevelMomentArt';
 import { PulseOximeterCoachSheet } from '../../../components/exercise/PulseOximeterCoachSheet';
 import { PulseOximeterModal } from '../../../components/exercise/PulseOximeterModal';
 import { ResumeProgressModal } from '../../../components/growth/ResumeProgressModal';
@@ -91,6 +93,9 @@ export default function ExerciseSessionsScreen() {
     if (!pathwayLoaded) return [];
     return getDayExercises(level, language, gender, avatar);
   }, [avatar, gender, language, level, pathwayLoaded]);
+  const seenLevelIntros = useAppStore((state) => state.seenLevelIntros);
+  const markLevelIntroSeen = useAppStore((state) => state.markLevelIntroSeen);
+  const showLevelStart = dayInLevel === 1 && !(seenLevelIntros ?? []).includes(level);
   const [showSafetyDisclaimer, setShowSafetyDisclaimer] = useState(false);
   const [showReadyModal, setShowReadyModal] = useState(false);
   const [showOximeterCoach, setShowOximeterCoach] = useState(false);
@@ -244,6 +249,23 @@ export default function ExerciseSessionsScreen() {
           <Text style={styles.startButtonText}>{t('daySession.startSession')}</Text>
         </Pressable>
       </SafeAreaView>
+
+      <Modal visible={showLevelStart} transparent animationType="fade" onRequestClose={() => markLevelIntroSeen(level)}>
+        <View style={styles.levelStartBackdrop}>
+          <View style={styles.levelStartCard}>
+            <LevelMomentArt kind="start" />
+            <Text style={styles.levelStartTitle}>{t('levelStart.title', { level })}</Text>
+            <Text style={styles.levelStartBody}>{t('levelStart.body')}</Text>
+            <Pressable
+              style={styles.levelStartButton}
+              accessibilityRole="button"
+              onPress={() => markLevelIntroSeen(level)}
+            >
+              <Text style={styles.levelStartButtonText}>{t('levelStart.continue')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       <ExerciseSafetyDisclaimerModal
         visible={showSafetyDisclaimer}
@@ -408,5 +430,48 @@ const styles = StyleSheet.create({
     color: '#F9FAFB',
     textTransform: 'capitalize',
     ...font('medium'),
+  },
+  levelStartBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(17, 24, 39, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  levelStartCard: {
+    width: '100%',
+    maxWidth: 362,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 16,
+    gap: 8,
+  },
+  levelStartTitle: {
+    fontSize: 22,
+    textAlign: 'center',
+    color: colors.textPrimary,
+    ...font('semiBold'),
+  },
+  levelStartBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    color: colors.textMuted,
+    ...font('regular'),
+  },
+  levelStartButton: {
+    marginTop: 8,
+    height: 48,
+    borderRadius: 8,
+    backgroundColor: colors.buttonPrimary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  levelStartButtonText: {
+    fontSize: 16,
+    color: '#FFFFFF',
+    ...font('semiBold'),
   },
 });
