@@ -2,33 +2,31 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { useAppStore } from '../../store/useAppStore';
-import { colors } from '../../theme/colors';
 
-const MALE_AVATAR = require('../../assets/avatars/male-avatar.png');
-const FEMALE_AVATAR = require('../../assets/avatars/female-avatar.png');
+const ART = {
+  complete: {
+    female: require('../../assets/level-moments/level-complete-female.jpg'),
+    male: require('../../assets/level-moments/level-complete-male.jpg'),
+  },
+  start: {
+    female: require('../../assets/level-moments/level-start-female.jpg'),
+    male: require('../../assets/level-moments/level-start-male.jpg'),
+  },
+} as const;
 
 type Props = {
+  kind: keyof typeof ART;
   height?: number;
 };
 
-/** The person's chosen app avatar, shown when a level ends and when the next one opens. */
-export function LevelMomentArt({ height = 240 }: Props) {
+/** Level art drawn in the same look as the chosen app avatar. */
+export function LevelMomentArt({ kind, height = 240 }: Props) {
   const avatar = useAppStore((state) => state.avatar);
-  const source = avatar === 'female' ? FEMALE_AVATAR : MALE_AVATAR;
+  const source = ART[kind][avatar === 'female' ? 'female' : 'male'];
 
   return (
     <View style={[styles.frame, { height }]}>
-      <View
-        style={[
-          styles.halo,
-          {
-            width: height * 0.92,
-            height: height * 0.92,
-            borderRadius: height,
-          },
-        ]}
-      />
-      <Image source={source} style={styles.image} contentFit="contain" contentPosition="bottom center" />
+      <Image source={source} style={styles.image} contentFit="contain" />
     </View>
   );
 }
@@ -37,14 +35,10 @@ const styles = StyleSheet.create({
   frame: {
     width: '100%',
     alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  halo: {
-    position: 'absolute',
-    backgroundColor: colors.cardSelectedBg,
+    justifyContent: 'center',
   },
   image: {
-    width: '46%',
+    width: '100%',
     height: '100%',
   },
 });
