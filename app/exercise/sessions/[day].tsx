@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ExerciseSessionCard } from '../../../components/exercise/ExerciseSessionCard';
 import { SkeletonBlock } from '../../../components/ui/SkeletonBlock';
 import type { ResolvedDayExercise } from '../../../lib/getDayExercises';
+import { ExerciseSafetyDisclaimerModal } from '../../../components/exercise/ExerciseSafetyDisclaimerModal';
 import { PulseOximeterCoachSheet } from '../../../components/exercise/PulseOximeterCoachSheet';
 import { PulseOximeterModal } from '../../../components/exercise/PulseOximeterModal';
 import { ResumeProgressModal } from '../../../components/growth/ResumeProgressModal';
@@ -90,6 +91,7 @@ export default function ExerciseSessionsScreen() {
     if (!pathwayLoaded) return [];
     return getDayExercises(level, language, gender, avatar);
   }, [avatar, gender, language, level, pathwayLoaded]);
+  const [showSafetyDisclaimer, setShowSafetyDisclaimer] = useState(false);
   const [showReadyModal, setShowReadyModal] = useState(false);
   const [showOximeterCoach, setShowOximeterCoach] = useState(false);
   const [showPulseModal, setShowPulseModal] = useState(false);
@@ -158,7 +160,8 @@ export default function ExerciseSessionsScreen() {
 
   const handleStartSession = () => {
     if (!exercises.some((exercise) => exercise.playbackSource)) return;
-    runIfProgressActive(() => setShowReadyModal(true));
+    // Safety notice every session day — before fever check and heart-rate flow.
+    runIfProgressActive(() => setShowSafetyDisclaimer(true));
   };
 
   return (
@@ -241,6 +244,15 @@ export default function ExerciseSessionsScreen() {
           <Text style={styles.startButtonText}>{t('daySession.startSession')}</Text>
         </Pressable>
       </SafeAreaView>
+
+      <ExerciseSafetyDisclaimerModal
+        visible={showSafetyDisclaimer}
+        onClose={() => setShowSafetyDisclaimer(false)}
+        onContinue={() => {
+          setShowSafetyDisclaimer(false);
+          setShowReadyModal(true);
+        }}
+      />
 
       <ReadyToBeginModal
         visible={showReadyModal}

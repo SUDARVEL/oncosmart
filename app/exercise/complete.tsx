@@ -94,21 +94,44 @@ export default function SessionCompleteScreen() {
             ? t('complete.levelTitle', { level })
             : t('complete.dayTitle', { level, day: dayInLevel })}
         </Text>
-        <Text style={styles.subtitle}>{t('complete.subtitle')}</Text>
+        <Text style={styles.subtitle}>
+          {finishedLevel && hasNext
+            ? t('complete.levelUpAchievement', { nextLevel: next.level })
+            : t('complete.subtitle')}
+        </Text>
 
-        {hasNext ? (
+        {finishedLevel && hasNext ? (
+          <View style={styles.levelUpStack}>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>
+                {t('complete.levelUpDifficulty', { nextLevel: next.level })}
+              </Text>
+            </View>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>
+                {t('complete.levelUpEncouragement', { nextLevel: next.level })}
+              </Text>
+            </View>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="lock-closed" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>
+                {t('complete.nextLevelUnlock', {
+                  level: next.level,
+                  when: formatUnlockTime(unlockAt),
+                })}
+              </Text>
+            </View>
+          </View>
+        ) : hasNext ? (
           <View style={styles.infoCard}>
             <Ionicons name="lock-closed" size={18} color={colors.buttonPrimary} />
             <Text style={styles.infoText}>
-              {finishedLevel
-                ? t('complete.nextLevelUnlock', {
-                    level: next.level,
-                    when: formatUnlockTime(unlockAt),
-                  })
-                : t('complete.nextDayUnlock', {
-                    day: next.dayInLevel,
-                    when: formatUnlockTime(unlockAt),
-                  })}
+              {t('complete.nextDayUnlock', {
+                day: next.dayInLevel,
+                when: formatUnlockTime(unlockAt),
+              })}
             </Text>
           </View>
         ) : (
@@ -186,6 +209,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
   },
+  levelUpStack: {
+    width: '100%',
+    marginTop: 16,
+    gap: 10,
+  },
   infoCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -197,6 +225,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.cardBorder,
     backgroundColor: colors.homeCardBg,
+  },
+  infoCardTight: {
+    marginTop: 0,
   },
   infoText: {
     flex: 1,

@@ -184,11 +184,19 @@
     "endBpmSubtitle": "Enter your current heart rate (bpm) after finishing the session.",
     "endBpmSubmit": "Save & finish"
   },
+  "safetyDisclaimer": {
+    "title": "Before you begin",
+    "body": "Do these exercises only as your physiotherapist and physician recommend. Complete today's session with your caretaker or attendant nearby. Follow the prescribed steps and avoid exercising alone without the support you were advised to have.",
+    "continue": "I Understand & Continue"
+  },
   "complete": {
     "title": "Level {{level}} Completed!",
     "levelTitle": "Level {{level}} Completed!",
     "dayTitle": "Level {{level}} — Day {{day}} Done!",
     "subtitle": "Great work. Your exercise session is saved.",
+    "levelUpAchievement": "Level {{nextLevel}} is yours — you earned this step up.",
+    "levelUpDifficulty": "The next moves ask a little more of you, and that is a good sign of progress.",
+    "levelUpEncouragement": "You already built the strength for this. Steady breaths — you've got Level {{nextLevel}}.",
     "unlockInfo": "Day {{day}} unlocks after 12 hours, around {{when}}.",
     "nextDayUnlock": "Day {{day}} unlocks after 12 hours, around {{when}}.",
     "nextLevelUnlock": "Level {{level}} unlocks after 12 hours, around {{when}}.",
