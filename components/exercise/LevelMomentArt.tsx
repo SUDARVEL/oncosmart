@@ -1,8 +1,17 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
+
+import { useAppStore } from '../../store/useAppStore';
 
 const ART = {
-  complete: require('../../assets/level-moments/level-complete.jpg'),
-  start: require('../../assets/level-moments/level-start.jpg'),
+  complete: {
+    female: require('../../assets/level-moments/level-complete-female.jpg'),
+    male: require('../../assets/level-moments/level-complete-male.jpg'),
+  },
+  start: {
+    female: require('../../assets/level-moments/level-start-female.jpg'),
+    male: require('../../assets/level-moments/level-start-male.jpg'),
+  },
 } as const;
 
 type Props = {
@@ -10,11 +19,14 @@ type Props = {
   height?: number;
 };
 
-/** Illustrated patient + caretaker used on level complete and fresh level start. */
+/** Level art drawn in the same look as the chosen app avatar. */
 export function LevelMomentArt({ kind, height = 240 }: Props) {
+  const avatar = useAppStore((state) => state.avatar);
+  const source = ART[kind][avatar === 'female' ? 'female' : 'male'];
+
   return (
     <View style={[styles.frame, { height }]}>
-      <Image source={ART[kind]} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
+      <Image source={source} style={styles.image} contentFit="contain" />
     </View>
   );
 }
@@ -22,7 +34,6 @@ export function LevelMomentArt({ kind, height = 240 }: Props) {
 const styles = StyleSheet.create({
   frame: {
     width: '100%',
-    height: 240,
     alignItems: 'center',
     justifyContent: 'center',
   },
