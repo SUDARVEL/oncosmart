@@ -61,6 +61,8 @@ export type AppStateSnapshot = {
   activeAuthUserId: string | null;
   /** True after the patient finishes or skips the first-run coach tour. */
   coachTourSeen: boolean;
+  /** Levels whose fresh-start illustration has already been shown. */
+  seenLevelIntros: number[];
 };
 
 type CloudHydrateInput = Partial<AppStateSnapshot>;
@@ -125,6 +127,7 @@ type AppState = AppStateSnapshot & {
   setLevelsCompleted: (count: number) => void;
   setActiveAuthUserId: (userId: string | null) => void;
   setCoachTourSeen: (seen: boolean) => void;
+  markLevelIntroSeen: (level: number) => void;
   setCoachTourStep: (step: number | null) => void;
   setCloudProfileReady: (ready: boolean) => void;
   setCloudSyncIssue: (issue: ConnectionIssue | null) => void;
@@ -161,6 +164,7 @@ function createExerciseProgressResetState() {
     painScores: {} as Record<string, number>,
     sessionBpmByKey: {} as Record<string, { startBpm: number; endBpm: number }>,
     pendingBadgeCelebrations: [] as BadgeKey[],
+    seenLevelIntros: [] as number[],
   };
 }
 
@@ -208,6 +212,7 @@ export const useAppStore = create<AppState>()(
       dayCompletedAt: {},
       activeAuthUserId: null,
       coachTourSeen: false,
+      seenLevelIntros: [],
       coachTourStep: null,
       cloudProfileReady: false,
       cloudSyncIssue: null,
@@ -300,6 +305,11 @@ export const useAppStore = create<AppState>()(
       setLevelsCompleted: (count) => set({ levelsCompleted: count }),
       setActiveAuthUserId: (userId) => set({ activeAuthUserId: userId }),
       setCoachTourSeen: (seen) => set({ coachTourSeen: Boolean(seen) }),
+      markLevelIntroSeen: (level) =>
+        set((state) => {
+          const seen = state.seenLevelIntros ?? [];
+          return seen.includes(level) ? state : { seenLevelIntros: [...seen, level] };
+        }),
       setCoachTourStep: (step) =>
         set({
           coachTourStep:
@@ -423,6 +433,7 @@ export const useAppStore = create<AppState>()(
           dayCompletedAt: {},
           activeAuthUserId: null,
           coachTourSeen: false,
+          seenLevelIntros: [],
           coachTourStep: null,
           cloudProfileReady: false,
           cloudSyncIssue: null,
@@ -464,6 +475,7 @@ export const useAppStore = create<AppState>()(
         sessionBpmByKey: state.sessionBpmByKey,
         activeAuthUserId: state.activeAuthUserId,
         coachTourSeen: state.coachTourSeen,
+        seenLevelIntros: state.seenLevelIntros,
         devUnlockOverride: state.devUnlockOverride,
       }),
     },
