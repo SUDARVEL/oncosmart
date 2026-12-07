@@ -103,21 +103,29 @@ export default function SessionCompleteScreen() {
             ? t('complete.levelTitle', { level })
             : t('complete.dayTitle', { level, day: dayInLevel })}
         </Text>
-        <Text style={styles.subtitle}>
-          {finishedLevel && hasNext
-            ? t('complete.levelUpLine', { nextLevel: next.level })
-            : t('complete.subtitle')}
-        </Text>
+        {finishedLevel && hasNext ? null : (
+          <Text style={styles.subtitle}>{t('complete.subtitle')}</Text>
+        )}
 
         {finishedLevel && hasNext ? (
           <View style={styles.levelUpStack}>
             <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>
+                {t('complete.levelUpAchievement', { level, nextLevel: next.level })}
+              </Text>
+            </View>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
               <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>{t('complete.levelUpDifficulty')}</Text>
+              <Text style={styles.infoText}>
+                {t('complete.levelUpDifficulty', { level, nextLevel: next.level })}
+              </Text>
             </View>
             <View style={[styles.infoCard, styles.infoCardTight]}>
               <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>{t('complete.levelUpEncouragement')}</Text>
+              <Text style={styles.infoText}>
+                {t('complete.levelUpEncouragement', { level, nextLevel: next.level })}
+              </Text>
             </View>
             <View style={[styles.infoCard, styles.infoCardTight]}>
               <Ionicons name="time-outline" size={18} color={colors.buttonPrimary} />

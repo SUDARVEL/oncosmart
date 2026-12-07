@@ -253,10 +253,20 @@ export default function ExerciseSessionsScreen() {
       <Modal visible={showLevelStart} transparent animationType="fade" onRequestClose={() => markLevelIntroSeen(level)}>
         <View style={styles.levelStartBackdrop}>
           <View style={styles.levelStartCard}>
-            <LevelMomentArt kind="start" />
+            <LevelMomentArt kind="start" height={180} />
             <Text style={styles.levelStartTitle}>{t('levelStart.title', { level })}</Text>
-            <Text style={styles.levelStartBody}>{t('levelStart.body')}</Text>
-            <Text style={styles.levelStartHint}>{t('levelStart.hint')}</Text>
+            <View style={styles.levelStartRow}>
+              <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.levelStartRowText}>{t('levelStart.achievement', { level })}</Text>
+            </View>
+            <View style={styles.levelStartRow}>
+              <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.levelStartRowText}>{t('levelStart.difficulty')}</Text>
+            </View>
+            <View style={styles.levelStartRow}>
+              <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.levelStartRowText}>{t('levelStart.encouragement')}</Text>
+            </View>
             <Pressable
               style={styles.levelStartButton}
               accessibilityRole="button"
@@ -462,11 +472,21 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     ...font('regular'),
   },
-  levelStartHint: {
+  levelStartRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  levelStartRowText: {
+    flex: 1,
     fontSize: 14,
     lineHeight: 20,
-    textAlign: 'center',
-    color: colors.navy,
+    color: colors.textPrimary,
     ...font('medium'),
   },
   levelStartButton: {
