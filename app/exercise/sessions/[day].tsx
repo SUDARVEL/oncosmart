@@ -256,16 +256,31 @@ export default function ExerciseSessionsScreen() {
             <LevelMomentArt kind="start" height={180} />
             <Text style={styles.levelStartTitle}>{t('levelStart.title', { level })}</Text>
             <View style={styles.levelStartRow}>
-              <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.levelStartRowText}>{t('levelStart.achievement', { level })}</Text>
+              <View style={styles.levelStartIcon}>
+                <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
+              </View>
+              <View style={styles.levelStartCopy}>
+                <Text style={styles.levelStartRowTitle}>{t('levelStart.achievementTitle')}</Text>
+                <Text style={styles.levelStartRowText}>{t('levelStart.achievementBody', { level })}</Text>
+              </View>
             </View>
             <View style={styles.levelStartRow}>
-              <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.levelStartRowText}>{t('levelStart.difficulty')}</Text>
+              <View style={styles.levelStartIcon}>
+                <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+              </View>
+              <View style={styles.levelStartCopy}>
+                <Text style={styles.levelStartRowTitle}>{t('levelStart.difficultyTitle')}</Text>
+                <Text style={styles.levelStartRowText}>{t('levelStart.difficultyBody')}</Text>
+              </View>
             </View>
             <View style={styles.levelStartRow}>
-              <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.levelStartRowText}>{t('levelStart.encouragement')}</Text>
+              <View style={styles.levelStartIcon}>
+                <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
+              </View>
+              <View style={styles.levelStartCopy}>
+                <Text style={styles.levelStartRowTitle}>{t('levelStart.encouragementTitle')}</Text>
+                <Text style={styles.levelStartRowText}>{t('levelStart.encouragementBody')}</Text>
+              </View>
             </View>
             <Pressable
               style={styles.levelStartButton}
@@ -474,20 +489,36 @@ const styles = StyleSheet.create({
   },
   levelStartRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    alignItems: 'flex-start',
+    gap: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  levelStartRowText: {
+  levelStartIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.cardSelectedBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  levelStartCopy: {
     flex: 1,
-    fontSize: 14,
-    lineHeight: 20,
+    gap: 2,
+  },
+  levelStartRowTitle: {
+    fontSize: 15,
     color: colors.textPrimary,
-    ...font('medium'),
+    ...font('semiBold'),
+  },
+  levelStartRowText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textSecondary,
+    ...font('regular'),
   },
   levelStartButton: {
     marginTop: 8,

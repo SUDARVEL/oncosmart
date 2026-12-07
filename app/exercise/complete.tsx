@@ -110,22 +110,37 @@ export default function SessionCompleteScreen() {
         {finishedLevel && hasNext ? (
           <View style={styles.levelUpStack}>
             <View style={[styles.infoCard, styles.infoCardTight]}>
-              <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>
-                {t('complete.levelUpAchievement', { level, nextLevel: next.level })}
-              </Text>
+              <View style={styles.iconBubble}>
+                <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
+              </View>
+              <View style={styles.cardCopy}>
+                <Text style={styles.cardTitle}>{t('complete.levelUpAchievementTitle')}</Text>
+                <Text style={styles.cardBody}>
+                  {t('complete.levelUpAchievementBody', { level, nextLevel: next.level })}
+                </Text>
+              </View>
             </View>
             <View style={[styles.infoCard, styles.infoCardTight]}>
-              <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>
-                {t('complete.levelUpDifficulty', { level, nextLevel: next.level })}
-              </Text>
+              <View style={styles.iconBubble}>
+                <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+              </View>
+              <View style={styles.cardCopy}>
+                <Text style={styles.cardTitle}>{t('complete.levelUpDifficultyTitle')}</Text>
+                <Text style={styles.cardBody}>
+                  {t('complete.levelUpDifficultyBody', { level, nextLevel: next.level })}
+                </Text>
+              </View>
             </View>
             <View style={[styles.infoCard, styles.infoCardTight]}>
-              <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
-              <Text style={styles.infoText}>
-                {t('complete.levelUpEncouragement', { level, nextLevel: next.level })}
-              </Text>
+              <View style={styles.iconBubble}>
+                <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
+              </View>
+              <View style={styles.cardCopy}>
+                <Text style={styles.cardTitle}>{t('complete.levelUpEncouragementTitle')}</Text>
+                <Text style={styles.cardBody}>
+                  {t('complete.levelUpEncouragementBody', { level, nextLevel: next.level })}
+                </Text>
+              </View>
             </View>
             <View style={[styles.infoCard, styles.infoCardTight]}>
               <Ionicons name="time-outline" size={18} color={colors.buttonPrimary} />
@@ -245,6 +260,30 @@ const styles = StyleSheet.create({
   },
   infoCardTight: {
     marginTop: 0,
+    alignItems: 'flex-start',
+  },
+  iconBubble: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.cardSelectedBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  cardTitle: {
+    fontSize: 15,
+    ...font('semiBold'),
+    color: colors.textPrimary,
+  },
+  cardBody: {
+    fontSize: 13,
+    lineHeight: 18,
+    ...font('regular'),
+    color: colors.textSecondary,
   },
   infoText: {
     flex: 1,
