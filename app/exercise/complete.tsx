@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LevelMomentArt } from '../../components/exercise/LevelMomentArt';
@@ -85,9 +85,13 @@ export default function SessionCompleteScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <View style={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {finishedLevel ? (
-          <LevelMomentArt kind="complete" />
+          <LevelMomentArt kind="complete" height={200} />
         ) : (
           <View style={styles.badge}>
             <Ionicons name="checkmark" size={56} color="#FFFFFF" />
@@ -106,14 +110,24 @@ export default function SessionCompleteScreen() {
         </Text>
 
         {finishedLevel && hasNext ? (
-          <View style={styles.infoCard}>
-            <Ionicons name="time-outline" size={18} color={colors.buttonPrimary} />
-            <Text style={styles.infoText}>
-              {t('complete.nextLevelUnlock', {
-                level: next.level,
-                when: formatUnlockTime(unlockAt),
-              })}
-            </Text>
+          <View style={styles.levelUpStack}>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>{t('complete.levelUpDifficulty')}</Text>
+            </View>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>{t('complete.levelUpEncouragement')}</Text>
+            </View>
+            <View style={[styles.infoCard, styles.infoCardTight]}>
+              <Ionicons name="time-outline" size={18} color={colors.buttonPrimary} />
+              <Text style={styles.infoText}>
+                {t('complete.nextLevelUnlock', {
+                  level: next.level,
+                  when: formatUnlockTime(unlockAt),
+                })}
+              </Text>
+            </View>
           </View>
         ) : hasNext ? (
           <View style={styles.infoCard}>
@@ -131,7 +145,7 @@ export default function SessionCompleteScreen() {
             <Text style={styles.infoText}>{t('complete.allDone')}</Text>
           </View>
         )}
-      </View>
+      </ScrollView>
 
       <View style={styles.footer}>
         <PressableScale
@@ -170,12 +184,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
+  scroll: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
-    gap: 12,
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    gap: 10,
   },
   badge: {
     width: 96,

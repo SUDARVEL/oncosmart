@@ -187,6 +187,7 @@
   "levelStart": {
     "title": "Level {{level}} starts today",
     "body": "Go gently. Keep your caretaker with you.",
+    "hint": "New moves today. Take your time.",
     "continue": "Let's begin"
   },
   "safetyDisclaimer": {
@@ -199,10 +200,10 @@
     "levelTitle": "Level {{level}} Completed!",
     "dayTitle": "Level {{level}} — Day {{day}} Done!",
     "subtitle": "Great work. Your exercise session is saved.",
-    "levelUpLine": "You finished this level. Level {{nextLevel}} is a little harder — you are ready.",
-    "levelUpAchievement": "Level {{nextLevel}} is yours — you earned this step up.",
-    "levelUpDifficulty": "The next moves ask a little more of you, and that is a good sign of progress.",
-    "levelUpEncouragement": "You already built the strength for this. Steady breaths — you've got Level {{nextLevel}}.",
+    "levelUpLine": "Level {{nextLevel}} is next.",
+    "levelUpAchievement": "Level {{nextLevel}} is next.",
+    "levelUpDifficulty": "A little harder than before.",
+    "levelUpEncouragement": "Go steady. You can do this.",
     "unlockInfo": "Day {{day}} unlocks after 12 hours, around {{when}}.",
     "nextDayUnlock": "Day {{day}} unlocks after 12 hours, around {{when}}.",
     "nextLevelUnlock": "Level {{level}} unlocks after 12 hours, around {{when}}.",

@@ -256,6 +256,7 @@ export default function ExerciseSessionsScreen() {
             <LevelMomentArt kind="start" />
             <Text style={styles.levelStartTitle}>{t('levelStart.title', { level })}</Text>
             <Text style={styles.levelStartBody}>{t('levelStart.body')}</Text>
+            <Text style={styles.levelStartHint}>{t('levelStart.hint')}</Text>
             <Pressable
               style={styles.levelStartButton}
               accessibilityRole="button"
@@ -460,6 +461,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textMuted,
     ...font('regular'),
+  },
+  levelStartHint: {
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+    color: colors.navy,
+    ...font('medium'),
   },
   levelStartButton: {
     marginTop: 8,

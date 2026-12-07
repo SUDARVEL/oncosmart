@@ -7,12 +7,13 @@ const ART = {
 
 type Props = {
   kind: keyof typeof ART;
+  height?: number;
 };
 
 /** Illustrated patient + caretaker used on level complete and fresh level start. */
-export function LevelMomentArt({ kind }: Props) {
+export function LevelMomentArt({ kind, height = 240 }: Props) {
   return (
-    <View style={styles.frame}>
+    <View style={[styles.frame, { height }]}>
       <Image source={ART[kind]} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
     </View>
   );
