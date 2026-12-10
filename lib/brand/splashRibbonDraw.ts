@@ -1,39 +1,65 @@
 import { ONCOSMART_LOGO_XML } from './oncosmartLogoXml';
 
-/**
- * Center of the ribbon, tail tip → left band → loop → blue side → right tail.
- * Stroke width 26 along this line covers the filled logo (viewBox 82×159).
- * Length measured from this polyline: 369.52.
- */
-export const SPLASH_SPINE: readonly (readonly [number, number])[] = [
-  [12.9, 156], [12.1, 152], [12.6, 148], [13.9, 144], [15.5, 140],
-  [17.9, 136], [20.6, 132], [23.4, 128], [26.1, 124], [28.9, 120],
-  [31.6, 116], [34.4, 112], [36.9, 108], [30, 100], [25.1, 96],
-  [24.6, 88], [24.4, 80], [21.9, 76], [19.6, 72], [17.2, 68],
-  [15.1, 64], [13.2, 60], [11.8, 56], [10.5, 52], [9.8, 48],
-  [9.2, 44], [9.1, 40], [9.5, 32], [10, 28], [10.9, 24],
-  [12, 18], [18, 12], [28, 6], [36, 3], [46, 4],
-  [54, 8], [60, 16], [63, 24], [63, 28], [63.5, 32],
-  [63.9, 36], [63.8, 40], [63.8, 44], [63.4, 48], [62.6, 52],
-  [61.6, 56], [60.4, 60], [58.9, 64], [57.4, 68], [55.6, 72],
-  [54, 76], [52.1, 80], [50.2, 84], [48.2, 88], [46.2, 92],
-  [44.1, 96], [42, 104], [50, 112], [55.4, 112], [55.6, 116],
-  [56, 120], [57.4, 124], [60.5, 128], [63.5, 132], [66.4, 136],
-  [68.6, 140], [70.4, 144], [71.8, 148], [72.5, 152], [72.2, 156],
-];
-
-export const SPLASH_SPINE_D = SPLASH_SPINE.map(
-  ([x, y], index) => `${index === 0 ? 'M' : 'L'}${x} ${y}`,
-).join(' ');
-
-/** Slightly longer than the polyline so the first frame is fully hidden. */
-export const SPLASH_SPINE_LENGTH = 372;
-export const SPLASH_SPINE_WIDTH = 26;
-
 const logoPaths = [...ONCOSMART_LOGO_XML.matchAll(/<path\s+d="([^"]+)"/g)].map(
   (match) => match[1],
 );
 
-/** Blue body, left pink band, right pink tail, top loop, then the runner. */
-export const SPLASH_LOGO_PATHS = logoPaths.slice(0, 4);
-export const SPLASH_RUNNER_PATH = logoPaths[4] ?? '';
+const [bluePath, pinkPath, tailPath, loopPath, runnerPath] = logoPaths;
+
+function ribbonLayer(
+  path: string,
+  gradientId: string,
+  x1: string,
+  y1: string,
+  x2: string,
+  y2: string,
+  stops: string,
+) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="82" height="159" viewBox="0 0 82 159" fill="none"><path d="${path}" fill="url(#${gradientId})"/><defs><linearGradient id="${gradientId}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${stops}</linearGradient></defs></svg>`;
+}
+
+/**
+ * Each piece is its own SVG with its own gradient id.
+ * Phones paint these the same way as the login logo. A shared mask does not.
+ */
+export const SPLASH_BLUE_XML = ribbonLayer(
+  bluePath ?? '',
+  'osSplashBlue',
+  '-17.7142',
+  '119.853',
+  '85.8516',
+  '51.5708',
+  '<stop stop-color="#006DA5"/><stop offset="0.3708" stop-color="#006CA4"/><stop offset="0.5044" stop-color="#0067A0"/><stop offset="0.5996" stop-color="#005F99"/><stop offset="0.6766" stop-color="#005490"/><stop offset="0.7418" stop-color="#004584"/><stop offset="0.7992" stop-color="#133376"/><stop offset="0.806" stop-color="#153074"/>',
+);
+
+export const SPLASH_PINK_XML = ribbonLayer(
+  pinkPath ?? '',
+  'osSplashPink',
+  '7.71386',
+  '27.2787',
+  '38.5009',
+  '81.4266',
+  '<stop stop-color="#AC0069"/><stop offset="0.5057" stop-color="#EC3990"/><stop offset="0.8139" stop-color="#EF5A9B"/><stop offset="1" stop-color="#F06CA2"/>',
+);
+
+export const SPLASH_TAIL_XML = ribbonLayer(
+  tailPath ?? '',
+  'osSplashTail',
+  '52.5434',
+  '116.31',
+  '72.7724',
+  '143.024',
+  '<stop stop-color="#EE478E"/><stop offset="0.9941" stop-color="#F179AB"/>',
+);
+
+export const SPLASH_LOOP_XML = ribbonLayer(
+  loopPath ?? '',
+  'osSplashLoop',
+  '16.0028',
+  '11.1442',
+  '57.0965',
+  '11.1442',
+  '<stop stop-color="#D35D83"/><stop offset="0.2092" stop-color="#A14A85"/><stop offset="0.4094" stop-color="#7A3D86"/><stop offset="0.5935" stop-color="#5B3587"/><stop offset="0.7581" stop-color="#433088"/><stop offset="0.8972" stop-color="#322D89"/><stop offset="0.9941" stop-color="#2C2C8A"/>',
+);
+
+export const SPLASH_RUNNER_XML = `<svg xmlns="http://www.w3.org/2000/svg" width="82" height="159" viewBox="0 0 82 159" fill="none"><path d="${runnerPath ?? ''}" fill="white" stroke="black" stroke-miterlimit="10"/></svg>`;

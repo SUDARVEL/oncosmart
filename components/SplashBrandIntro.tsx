@@ -1,176 +1,141 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, G, LinearGradient, Mask, Path, Rect, Stop } from 'react-native-svg';
+import { useEffect, useRef } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import {
-  SPLASH_LOGO_PATHS,
-  SPLASH_RUNNER_PATH,
-  SPLASH_SPINE_D,
-  SPLASH_SPINE_LENGTH,
-  SPLASH_SPINE_WIDTH,
+  SPLASH_BLUE_XML,
+  SPLASH_LOOP_XML,
+  SPLASH_PINK_XML,
+  SPLASH_RUNNER_XML,
+  SPLASH_TAIL_XML,
 } from '../lib/brand/splashRibbonDraw';
 import { font } from '../theme/fonts';
 
 const LOGO_WIDTH = 132;
 const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 159) / 82);
 const WORDMARK_COLOR = '#273573';
+const HOLD_MS = 640;
+const NATIVE_DRIVER = Platform.OS !== 'web';
 
-const LEAD_MS = 180;
-const DRAW_MS = 2200;
-const RUNNER_AT = 1760;
-const RUNNER_MS = 520;
-const WORD_AT = 2140;
-const WORD_MS = 480;
-const HOLD_MS = 560;
-const TOTAL_MS = LEAD_MS + WORD_AT + WORD_MS + HOLD_MS;
+const LAYERS = [
+  { xml: SPLASH_BLUE_XML, delay: 0, duration: 680 },
+  { xml: SPLASH_PINK_XML, delay: 260, duration: 640 },
+  { xml: SPLASH_LOOP_XML, delay: 560, duration: 620 },
+  { xml: SPLASH_TAIL_XML, delay: 920, duration: 600 },
+  { xml: SPLASH_RUNNER_XML, delay: 1240, duration: 520 },
+] as const;
 
 type Props = {
   onDone: () => void;
 };
 
-function clamp01(value: number) {
-  return Math.min(1, Math.max(0, value));
-}
-
-function easeInOut(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
-}
-
-function easeOut(t: number) {
-  return 1 - (1 - t) ** 3;
+function riseStyle(value: Animated.Value) {
+  return {
+    opacity: value,
+    transform: [
+      {
+        translateY: value.interpolate({
+          inputRange: [0, 1],
+          outputRange: [18, 0],
+        }),
+      },
+      {
+        scale: value.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0.92, 1],
+        }),
+      },
+    ],
+  };
 }
 
 /**
- * The ribbon is drawn as one stroke, then the runner and wordmark settle.
- * A single SVG keeps gradient ids unique — stacked copies paint blank on Android.
+ * Ribbon pieces fade and rise on plain views. SVG masks stay blank on Android.
  */
 export function SplashBrandIntro({ onDone }: Props) {
-  const [elapsed, setElapsed] = useState(0);
+  const layers = useRef(LAYERS.map(() => new Animated.Value(0))).current;
+  const word = useRef(new Animated.Value(0)).current;
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
   useEffect(() => {
     let cancelled = false;
-    let raf = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const finishLater = (ms: number) => {
-      timer = setTimeout(() => {
+    let hold: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      hold = setTimeout(() => {
         if (!cancelled) onDoneRef.current();
-      }, ms);
+      }, HOLD_MS);
+    };
+    const showAll = () => {
+      layers.forEach((value) => value.setValue(1));
+      word.setValue(1);
+      finish();
     };
 
-    const play = (reduceMotion: boolean) => {
-      if (cancelled) return;
-      if (reduceMotion) {
-        setElapsed(TOTAL_MS);
-        finishLater(720);
-        return;
-      }
-      const start = performance.now();
-      const tick = (now: number) => {
-        if (cancelled) return;
-        setElapsed(Math.min(TOTAL_MS, now - start));
-        if (now - start < TOTAL_MS) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-      finishLater(TOTAL_MS + 40);
-    };
+    const animation = Animated.parallel([
+      ...layers.map((value, index) =>
+        Animated.sequence([
+          Animated.delay(LAYERS[index].delay),
+          Animated.timing(value, {
+            toValue: 1,
+            duration: LAYERS[index].duration,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: NATIVE_DRIVER,
+          }),
+        ]),
+      ),
+      Animated.sequence([
+        Animated.delay(1560),
+        Animated.timing(word, {
+          toValue: 1,
+          duration: 460,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: NATIVE_DRIVER,
+        }),
+      ]),
+    ]);
 
-    AccessibilityInfo.isReduceMotionEnabled().then(play).catch(() => play(false));
+    animation.start(({ finished }) => {
+      if (finished) finish();
+    });
+
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduce) => {
+        if (!cancelled && reduce) {
+          animation.stop();
+          showAll();
+        }
+      })
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(raf);
-      if (timer) clearTimeout(timer);
+      animation.stop();
+      if (hold) clearTimeout(hold);
     };
-  }, []);
-
-  const draw = easeInOut(clamp01((elapsed - LEAD_MS) / DRAW_MS));
-  const runner = easeOut(clamp01((elapsed - LEAD_MS - RUNNER_AT) / RUNNER_MS));
-  const word = easeOut(clamp01((elapsed - LEAD_MS - WORD_AT) / WORD_MS));
-  const dashOffset = SPLASH_SPINE_LENGTH * (1 - draw);
-  const [blue, pinkLeft, pinkTail, loop] = SPLASH_LOGO_PATHS;
+  }, [layers, word]);
 
   return (
     <View style={styles.stage} accessibilityRole="image" accessibilityLabel="OncoSmart">
-      <View style={{ transform: [{ scale: 0.96 + 0.04 * draw }] }}>
-        <Svg width={LOGO_WIDTH} height={LOGO_HEIGHT} viewBox="0 0 82 159">
-          <Defs>
-            <LinearGradient id="osSplashBlue" x1="-17.7142" y1="119.853" x2="85.8516" y2="51.5708">
-              <Stop offset="0" stopColor="#006DA5" />
-              <Stop offset="0.3708" stopColor="#006CA4" />
-              <Stop offset="0.5044" stopColor="#0067A0" />
-              <Stop offset="0.5996" stopColor="#005F99" />
-              <Stop offset="0.6766" stopColor="#005490" />
-              <Stop offset="0.7418" stopColor="#004584" />
-              <Stop offset="0.7992" stopColor="#133376" />
-              <Stop offset="0.806" stopColor="#153074" />
-            </LinearGradient>
-            <LinearGradient id="osSplashPink" x1="7.71386" y1="27.2787" x2="38.5009" y2="81.4266">
-              <Stop offset="0" stopColor="#AC0069" />
-              <Stop offset="0.5057" stopColor="#EC3990" />
-              <Stop offset="0.8139" stopColor="#EF5A9B" />
-              <Stop offset="1" stopColor="#F06CA2" />
-            </LinearGradient>
-            <LinearGradient id="osSplashTail" x1="52.5434" y1="116.31" x2="72.7724" y2="143.024">
-              <Stop offset="0" stopColor="#EE478E" />
-              <Stop offset="0.9941" stopColor="#F179AB" />
-            </LinearGradient>
-            <LinearGradient id="osSplashLoop" x1="16.0028" y1="11.1442" x2="57.0965" y2="11.1442">
-              <Stop offset="0" stopColor="#D35D83" />
-              <Stop offset="0.2092" stopColor="#A14A85" />
-              <Stop offset="0.4094" stopColor="#7A3D86" />
-              <Stop offset="0.5935" stopColor="#5B3587" />
-              <Stop offset="0.7581" stopColor="#433088" />
-              <Stop offset="0.8972" stopColor="#322D89" />
-              <Stop offset="0.9941" stopColor="#2C2C8A" />
-            </LinearGradient>
-            <Mask
-              id="osSplashForm"
-              maskUnits="userSpaceOnUse"
-              maskContentUnits="userSpaceOnUse"
-              x={-30}
-              y={-30}
-              width={142}
-              height={220}
-            >
-              <Rect x={-30} y={-30} width={142} height={220} fill="black" />
-              <Path
-                d={SPLASH_SPINE_D}
-                fill="none"
-                stroke="white"
-                strokeWidth={SPLASH_SPINE_WIDTH}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={`${SPLASH_SPINE_LENGTH} ${SPLASH_SPINE_LENGTH}`}
-                strokeDashoffset={dashOffset}
-              />
-            </Mask>
-          </Defs>
-          <G mask="url(#osSplashForm)">
-            <Path d={blue} fill="url(#osSplashBlue)" />
-            <Path d={pinkLeft} fill="url(#osSplashPink)" />
-            <Path d={pinkTail} fill="url(#osSplashTail)" />
-            <Path d={loop} fill="url(#osSplashLoop)" />
-          </G>
-          <Path
-            d={SPLASH_RUNNER_PATH}
-            fill="white"
-            stroke="black"
-            strokeMiterlimit={10}
-            opacity={runner}
-          />
-        </Svg>
+      <View style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }}>
+        {LAYERS.map((layer, index) => (
+          <Animated.View
+            key={layer.delay}
+            pointerEvents="none"
+            style={[styles.layer, riseStyle(layers[index])]}
+          >
+            <SvgXml xml={layer.xml} width={LOGO_WIDTH} height={LOGO_HEIGHT} />
+          </Animated.View>
+        ))}
       </View>
-      <Text
-        style={[
-          styles.wordmark,
-          { opacity: word, transform: [{ translateY: (1 - word) * 8 }] },
-        ]}
-      >
-        ONCOSMART
-      </Text>
+      <Animated.Text style={[styles.wordmark, riseStyle(word)]}>ONCOSMART</Animated.Text>
     </View>
   );
 }
@@ -179,6 +144,9 @@ const styles = StyleSheet.create({
   stage: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  layer: {
+    ...StyleSheet.absoluteFillObject,
   },
   wordmark: {
     marginTop: 11,
