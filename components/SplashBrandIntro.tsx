@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import {
@@ -8,7 +8,6 @@ import {
   SPLASH_VIEWBOX,
   SPLASH_WORD_DELAY,
   SPLASH_WORD_MS,
-  splashReveal,
   type SplashPiece,
 } from '../lib/brand/splashRibbonDraw';
 import { font } from '../theme/fonts';
@@ -19,101 +18,58 @@ const WORDMARK_COLOR = '#273573';
 const SCALE_X = LOGO_WIDTH / SPLASH_VIEWBOX.width;
 const SCALE_Y = LOGO_HEIGHT / SPLASH_VIEWBOX.height;
 
+/** Moves immediately and settles, so a new piece does not hesitate in the middle. */
+const FORM_EASE = Easing.bezier(0.22, 0.8, 0.2, 1);
+
 type Props = {
   onDone: () => void;
 };
 
 /**
- * Creates the ribbon the way the logo is drawn: each filled piece grows
- * inside its own viewBox window. The window is the same coordinate system
- * as the login logo, so Android paints every step (no mask, no opacity 0).
+ * Each ribbon piece is drawn once and cached. Only a clip window moves,
+ * so the middle of the intro does not rebuild the logo on every frame.
  */
 export function SplashBrandIntro({ onDone }: Props) {
-  const [elapsed, setElapsed] = useState(0);
-  const [wordWidth, setWordWidth] = useState(0);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
   useEffect(() => {
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const next = now - start;
-      if (next >= SPLASH_FORM_DONE_MS) {
-        setElapsed(SPLASH_FORM_DONE_MS);
-        return;
-      }
-      setElapsed(next);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
     const done = setTimeout(() => onDoneRef.current(), SPLASH_FORM_DONE_MS);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(done);
-    };
+    return () => clearTimeout(done);
   }, []);
-
-  const word = splashReveal(elapsed, SPLASH_WORD_DELAY, SPLASH_WORD_MS);
 
   return (
     <View style={styles.stage} accessibilityRole="image" accessibilityLabel="OncoSmart">
       <View style={styles.mark} collapsable={false}>
         {SPLASH_PIECES.map((piece) => (
-          <FormingPiece key={piece.id} piece={piece} elapsed={elapsed} />
+          <FormingPiece key={piece.id} piece={piece} />
         ))}
       </View>
-      <View style={styles.wordSlot}>
-        <Text
-          accessible={false}
-          style={[styles.wordmark, styles.wordMeasure]}
-          onLayout={(event) => {
-            const next = event.nativeEvent.layout.width;
-            setWordWidth((current) => (Math.abs(current - next) < 0.5 ? current : next));
-          }}
-        >
-          ONCOSMART
-        </Text>
-        <View style={[styles.wordClip, { width: Math.max(1, wordWidth * word) }]}>
-          <Text style={[styles.wordmark, { width: Math.max(wordWidth, 1) }]}>ONCOSMART</Text>
-        </View>
-      </View>
+      <FormingWord />
     </View>
   );
 }
 
-function FormingPiece({ piece, elapsed }: { piece: SplashPiece; elapsed: number }) {
-  const progress = splashReveal(elapsed, piece.delay, piece.duration);
-  if (progress <= 0.008) return null;
-
-  // The runner is a thin stroke. A moving window cuts through the body,
-  // so the figure eases in whole once the ribbon is in place.
-  const drawOn = piece.id !== 'runner';
-  const shownW = drawOn && piece.axis === 'x' ? piece.frame.w * progress : piece.frame.w;
-  const shownH = drawOn && piece.axis === 'y' ? piece.frame.h * progress : piece.frame.h;
-  const width = Math.max(1, shownW * SCALE_X);
-  const height = Math.max(1, shownH * SCALE_Y);
+const PieceGraphic = memo(function PieceGraphic({
+  piece,
+  width,
+  height,
+}: {
+  piece: SplashPiece;
+  width: number;
+  height: number;
+}) {
   const gradient = piece.gradient;
-  const runnerScale = 0.88 + 0.12 * progress;
-
   return (
     <View
-      pointerEvents="none"
       collapsable={false}
-      style={{
-        position: 'absolute',
-        left: piece.frame.x * SCALE_X,
-        top: piece.frame.y * SCALE_Y,
-        width,
-        height,
-        opacity: drawOn ? 1 : progress,
-        transform: drawOn ? undefined : [{ scale: runnerScale }],
-      }}
+      renderToHardwareTextureAndroid
+      style={{ width, height }}
     >
       <Svg
         width={width}
         height={height}
-        viewBox={`${piece.frame.x} ${piece.frame.y} ${shownW} ${shownH}`}
+        viewBox={`${piece.frame.x} ${piece.frame.y} ${piece.frame.w} ${piece.frame.h}`}
         preserveAspectRatio="xMinYMin meet"
       >
         {gradient ? (
@@ -139,6 +95,90 @@ function FormingPiece({ piece, elapsed }: { piece: SplashPiece; elapsed: number 
           strokeMiterlimit={10}
         />
       </Svg>
+    </View>
+  );
+});
+
+function FormingPiece({ piece }: { piece: SplashPiece }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  const fullW = piece.frame.w * SCALE_X;
+  const fullH = piece.frame.h * SCALE_Y;
+
+  useEffect(() => {
+    const anim = Animated.timing(progress, {
+      toValue: 1,
+      delay: piece.delay,
+      duration: piece.duration,
+      easing: FORM_EASE,
+      useNativeDriver: false,
+      isInteraction: false,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [piece.delay, piece.duration, progress]);
+
+  const revealed = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, piece.axis === 'x' ? fullW : fullH],
+  });
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      collapsable={false}
+      style={{
+        position: 'absolute',
+        left: piece.frame.x * SCALE_X,
+        top: piece.frame.y * SCALE_Y,
+        width: piece.axis === 'x' ? revealed : fullW,
+        height: piece.axis === 'y' ? revealed : fullH,
+        overflow: 'hidden',
+        alignItems: 'flex-start',
+        justifyContent: 'flex-start',
+      }}
+    >
+      <PieceGraphic piece={piece} width={fullW} height={fullH} />
+    </Animated.View>
+  );
+}
+
+function FormingWord() {
+  const progress = useRef(new Animated.Value(0)).current;
+  const [wordWidth, setWordWidth] = useState(0);
+
+  useEffect(() => {
+    const anim = Animated.timing(progress, {
+      toValue: 1,
+      delay: SPLASH_WORD_DELAY,
+      duration: SPLASH_WORD_MS,
+      easing: FORM_EASE,
+      useNativeDriver: false,
+      isInteraction: false,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [progress]);
+
+  const revealed = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, Math.max(wordWidth, 1)],
+  });
+
+  return (
+    <View style={styles.wordSlot}>
+      <Text
+        accessible={false}
+        style={[styles.wordmark, styles.wordMeasure]}
+        onLayout={(event) => {
+          const next = event.nativeEvent.layout.width;
+          setWordWidth((current) => (Math.abs(current - next) < 0.5 ? current : next));
+        }}
+      >
+        ONCOSMART
+      </Text>
+      <Animated.View style={[styles.wordClip, { width: revealed }]}>
+        <Text style={[styles.wordmark, { width: Math.max(wordWidth, 1) }]}>ONCOSMART</Text>
+      </Animated.View>
     </View>
   );
 }

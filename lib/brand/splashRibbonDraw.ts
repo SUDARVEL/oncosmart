@@ -45,8 +45,8 @@ export const SPLASH_PIECES: SplashPiece[] = [
     d: bluePath,
     frame: { x: 0, y: 3, w: 75, h: 156 },
     axis: 'y',
-    delay: 260,
-    duration: 1080,
+    delay: 480,
+    duration: 1100,
     gradient: {
       id: 'osSplashBlue',
       x1: '-17.7142',
@@ -70,8 +70,8 @@ export const SPLASH_PIECES: SplashPiece[] = [
     d: pinkPath,
     frame: { x: 0, y: 2.5, w: 40.5, h: 102 },
     axis: 'y',
-    delay: 560,
-    duration: 960,
+    delay: 980,
+    duration: 1000,
     gradient: {
       id: 'osSplashPink',
       x1: '7.71386',
@@ -91,8 +91,8 @@ export const SPLASH_PIECES: SplashPiece[] = [
     d: tailPath,
     frame: { x: 42, y: 103, w: 40, h: 56 },
     axis: 'y',
-    delay: 920,
-    duration: 860,
+    delay: 1480,
+    duration: 900,
     gradient: {
       id: 'osSplashTail',
       x1: '52.5434',
@@ -110,8 +110,8 @@ export const SPLASH_PIECES: SplashPiece[] = [
     d: loopPath,
     frame: { x: 15, y: 0, w: 44, h: 23.5 },
     axis: 'x',
-    delay: 40,
-    duration: 680,
+    delay: 0,
+    duration: 860,
     gradient: {
       id: 'osSplashLoop',
       x1: '16.0028',
@@ -134,21 +134,14 @@ export const SPLASH_PIECES: SplashPiece[] = [
     d: runnerPath,
     frame: { x: 9.5, y: 42.5, w: 52.5, h: 100 },
     axis: 'y',
-    delay: 1480,
-    duration: 760,
+    delay: 1980,
+    duration: 780,
     fill: 'white',
     stroke: 'black',
   },
 ];
 
-export const SPLASH_WORD_DELAY = 2060;
+export const SPLASH_WORD_DELAY = 2460;
 export const SPLASH_WORD_MS = 560;
 /** Hold the finished mark briefly, then leave the splash. */
-export const SPLASH_FORM_DONE_MS = 3080;
-
-/** Ease used while each piece is drawn on. */
-export function splashReveal(elapsed: number, delay: number, duration: number): number {
-  if (elapsed <= delay || duration <= 0) return 0;
-  const t = Math.min(1, (elapsed - delay) / duration);
-  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
-}
+export const SPLASH_FORM_DONE_MS = 3320;
