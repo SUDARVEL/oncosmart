@@ -1,188 +1,184 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
-import { SvgXml } from 'react-native-svg';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, G, LinearGradient, Mask, Path, Rect, Stop } from 'react-native-svg';
 
 import {
-  SPLASH_RIBBON_BLUE,
-  SPLASH_RIBBON_LOOP,
-  SPLASH_RIBBON_PINKLEFT,
-  SPLASH_RIBBON_PINKTAIL,
-  SPLASH_RIBBON_RUNNER,
-} from '../lib/brand/splashRibbonLayers';
+  SPLASH_LOGO_PATHS,
+  SPLASH_RUNNER_PATH,
+  SPLASH_SPINE_D,
+  SPLASH_SPINE_LENGTH,
+  SPLASH_SPINE_WIDTH,
+} from '../lib/brand/splashRibbonDraw';
 import { font } from '../theme/fonts';
 
-const LOGO_WIDTH = 88;
-const LOGO_ASPECT = 82 / 159;
+const LOGO_WIDTH = 132;
+const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 159) / 82);
 const WORDMARK_COLOR = '#273573';
 
-const MAN_FRAMES = [
-  require('../assets/splash-intro/man-1.jpg'),
-  require('../assets/splash-intro/man-2.jpg'),
-  require('../assets/splash-intro/man-3.jpg'),
-  require('../assets/splash-intro/man-4.jpg'),
-] as const;
-
-const WOMAN_FRAMES = [
-  require('../assets/splash-intro/woman-1.jpg'),
-  require('../assets/splash-intro/woman-2.jpg'),
-  require('../assets/splash-intro/woman-3.jpg'),
-  require('../assets/splash-intro/woman-4.jpg'),
-] as const;
-
-const WOMAN_STAND = require('../assets/splash-intro/woman-stand.jpg');
-
-const FRAME_MS = 170;
-const RUN_STEPS = 8;
-
-const RIBBON_LAYERS = [
-  { xml: SPLASH_RIBBON_PINKTAIL, delay: 0 },
-  { xml: SPLASH_RIBBON_BLUE, delay: 90 },
-  { xml: SPLASH_RIBBON_PINKLEFT, delay: 180 },
-  { xml: SPLASH_RIBBON_LOOP, delay: 320 },
-] as const;
+const LEAD_MS = 180;
+const DRAW_MS = 2200;
+const RUNNER_AT = 1760;
+const RUNNER_MS = 520;
+const WORD_AT = 2140;
+const WORD_MS = 480;
+const HOLD_MS = 560;
+const TOTAL_MS = LEAD_MS + WORD_AT + WORD_MS + HOLD_MS;
 
 type Props = {
   onDone: () => void;
 };
 
-function fade(value: Animated.Value, to: number, duration: number) {
-  return new Promise<void>((resolve) => {
-    Animated.timing(value, {
-      toValue: to,
-      duration,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start(() => resolve());
-  });
+function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value));
+}
+
+function easeInOut(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+}
+
+function easeOut(t: number) {
+  return 1 - (1 - t) ** 3;
 }
 
 /**
- * Opening splash: the man runs, changes into the woman, she finishes,
- * the ribbon draws, then the logo eases in.
+ * The ribbon is drawn as one stroke, then the runner and wordmark settle.
+ * A single SVG keeps gradient ids unique — stacked copies paint blank on Android.
  */
 export function SplashBrandIntro({ onDone }: Props) {
-  const [manFrame, setManFrame] = useState(0);
-  const [womanFrame, setWomanFrame] = useState(0);
-  const manOpacity = useRef(new Animated.Value(1)).current;
-  const womanOpacity = useRef(new Animated.Value(0)).current;
-  const standOpacity = useRef(new Animated.Value(0)).current;
-  const ribbonOpacity = useRef(RIBBON_LAYERS.map(() => new Animated.Value(0))).current;
-  const runnerOpacity = useRef(new Animated.Value(0)).current;
-  const wordOpacity = useRef(new Animated.Value(0)).current;
-  const markScale = useRef(new Animated.Value(0.9)).current;
+  const [elapsed, setElapsed] = useState(0);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
   useEffect(() => {
     let cancelled = false;
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    const sleep = (ms: number) =>
-      new Promise<void>((resolve) => {
-        const timer = setTimeout(() => {
-          timers.delete(timer);
-          resolve();
-        }, ms);
-        timers.add(timer);
-      });
+    let raf = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const play = async () => {
-      for (let step = 0; step < RUN_STEPS; step += 1) {
-        if (cancelled) return;
-        setManFrame(step % MAN_FRAMES.length);
-        await sleep(FRAME_MS);
-      }
-      if (cancelled) return;
-      setWomanFrame(0);
-      void fade(manOpacity, 0, 460);
-      await fade(womanOpacity, 1, 460);
-      for (let step = 0; step < RUN_STEPS; step += 1) {
-        if (cancelled) return;
-        setWomanFrame(step % WOMAN_FRAMES.length);
-        await sleep(FRAME_MS);
-      }
-      if (cancelled) return;
-      void fade(womanOpacity, 0, 520);
-      await fade(standOpacity, 1, 520);
-      await sleep(620);
-      if (cancelled) return;
-      void fade(standOpacity, 0, 380);
-      void fade(markScale, 1, 900);
-      await Promise.all(
-        ribbonOpacity.map((value, index) =>
-          sleep(RIBBON_LAYERS[index].delay).then(() => {
-            if (cancelled) return;
-            return fade(value, 1, 460);
-          }),
-        ),
-      );
-      if (cancelled) return;
-      await fade(runnerOpacity, 1, 520);
-      await fade(wordOpacity, 1, 420);
-      await sleep(520);
-      if (!cancelled) onDoneRef.current();
+    const finishLater = (ms: number) => {
+      timer = setTimeout(() => {
+        if (!cancelled) onDoneRef.current();
+      }, ms);
     };
 
-    void play();
+    const play = (reduceMotion: boolean) => {
+      if (cancelled) return;
+      if (reduceMotion) {
+        setElapsed(TOTAL_MS);
+        finishLater(720);
+        return;
+      }
+      const start = performance.now();
+      const tick = (now: number) => {
+        if (cancelled) return;
+        setElapsed(Math.min(TOTAL_MS, now - start));
+        if (now - start < TOTAL_MS) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      finishLater(TOTAL_MS + 40);
+    };
+
+    AccessibilityInfo.isReduceMotionEnabled().then(play).catch(() => play(false));
+
     return () => {
       cancelled = true;
-      timers.forEach((timer) => clearTimeout(timer));
+      cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
     };
-  }, [manOpacity, markScale, ribbonOpacity, runnerOpacity, standOpacity, womanOpacity, wordOpacity]);
+  }, []);
 
-  const logoHeight = Math.round(LOGO_WIDTH / LOGO_ASPECT);
+  const draw = easeInOut(clamp01((elapsed - LEAD_MS) / DRAW_MS));
+  const runner = easeOut(clamp01((elapsed - LEAD_MS - RUNNER_AT) / RUNNER_MS));
+  const word = easeOut(clamp01((elapsed - LEAD_MS - WORD_AT) / WORD_MS));
+  const dashOffset = SPLASH_SPINE_LENGTH * (1 - draw);
+  const [blue, pinkLeft, pinkTail, loop] = SPLASH_LOGO_PATHS;
 
   return (
     <View style={styles.stage} accessibilityRole="image" accessibilityLabel="OncoSmart">
-      <View style={styles.figureSlot} pointerEvents="none">
-        <Animated.View style={[styles.fill, { opacity: manOpacity }]}>
-          <Image source={MAN_FRAMES[manFrame]} style={styles.figure} contentFit="contain" />
-        </Animated.View>
-        <Animated.View style={[styles.fill, { opacity: womanOpacity }]}>
-          <Image source={WOMAN_FRAMES[womanFrame]} style={styles.figure} contentFit="contain" />
-        </Animated.View>
-        <Animated.View style={[styles.fill, { opacity: standOpacity }]}>
-          <Image source={WOMAN_STAND} style={styles.figure} contentFit="contain" />
-        </Animated.View>
+      <View style={{ transform: [{ scale: 0.96 + 0.04 * draw }] }}>
+        <Svg width={LOGO_WIDTH} height={LOGO_HEIGHT} viewBox="0 0 82 159">
+          <Defs>
+            <LinearGradient id="osSplashBlue" x1="-17.7142" y1="119.853" x2="85.8516" y2="51.5708">
+              <Stop offset="0" stopColor="#006DA5" />
+              <Stop offset="0.3708" stopColor="#006CA4" />
+              <Stop offset="0.5044" stopColor="#0067A0" />
+              <Stop offset="0.5996" stopColor="#005F99" />
+              <Stop offset="0.6766" stopColor="#005490" />
+              <Stop offset="0.7418" stopColor="#004584" />
+              <Stop offset="0.7992" stopColor="#133376" />
+              <Stop offset="0.806" stopColor="#153074" />
+            </LinearGradient>
+            <LinearGradient id="osSplashPink" x1="7.71386" y1="27.2787" x2="38.5009" y2="81.4266">
+              <Stop offset="0" stopColor="#AC0069" />
+              <Stop offset="0.5057" stopColor="#EC3990" />
+              <Stop offset="0.8139" stopColor="#EF5A9B" />
+              <Stop offset="1" stopColor="#F06CA2" />
+            </LinearGradient>
+            <LinearGradient id="osSplashTail" x1="52.5434" y1="116.31" x2="72.7724" y2="143.024">
+              <Stop offset="0" stopColor="#EE478E" />
+              <Stop offset="0.9941" stopColor="#F179AB" />
+            </LinearGradient>
+            <LinearGradient id="osSplashLoop" x1="16.0028" y1="11.1442" x2="57.0965" y2="11.1442">
+              <Stop offset="0" stopColor="#D35D83" />
+              <Stop offset="0.2092" stopColor="#A14A85" />
+              <Stop offset="0.4094" stopColor="#7A3D86" />
+              <Stop offset="0.5935" stopColor="#5B3587" />
+              <Stop offset="0.7581" stopColor="#433088" />
+              <Stop offset="0.8972" stopColor="#322D89" />
+              <Stop offset="0.9941" stopColor="#2C2C8A" />
+            </LinearGradient>
+            <Mask
+              id="osSplashForm"
+              maskUnits="userSpaceOnUse"
+              maskContentUnits="userSpaceOnUse"
+              x={-30}
+              y={-30}
+              width={142}
+              height={220}
+            >
+              <Rect x={-30} y={-30} width={142} height={220} fill="black" />
+              <Path
+                d={SPLASH_SPINE_D}
+                fill="none"
+                stroke="white"
+                strokeWidth={SPLASH_SPINE_WIDTH}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={`${SPLASH_SPINE_LENGTH} ${SPLASH_SPINE_LENGTH}`}
+                strokeDashoffset={dashOffset}
+              />
+            </Mask>
+          </Defs>
+          <G mask="url(#osSplashForm)">
+            <Path d={blue} fill="url(#osSplashBlue)" />
+            <Path d={pinkLeft} fill="url(#osSplashPink)" />
+            <Path d={pinkTail} fill="url(#osSplashTail)" />
+            <Path d={loop} fill="url(#osSplashLoop)" />
+          </G>
+          <Path
+            d={SPLASH_RUNNER_PATH}
+            fill="white"
+            stroke="black"
+            strokeMiterlimit={10}
+            opacity={runner}
+          />
+        </Svg>
       </View>
-
-      <Animated.View style={[styles.mark, { height: logoHeight + 28, transform: [{ scale: markScale }] }]}>
-        <View style={{ width: LOGO_WIDTH, height: logoHeight }}>
-          {RIBBON_LAYERS.map((layer, index) => (
-            <Animated.View key={layer.delay} style={[styles.fill, { opacity: ribbonOpacity[index] }]}>
-              <SvgXml xml={layer.xml} width={LOGO_WIDTH} height={logoHeight} />
-            </Animated.View>
-          ))}
-          <Animated.View style={[styles.fill, { opacity: runnerOpacity }]}>
-            <SvgXml xml={SPLASH_RIBBON_RUNNER} width={LOGO_WIDTH} height={logoHeight} />
-          </Animated.View>
-        </View>
-        <Animated.Text style={[styles.wordmark, { opacity: wordOpacity }]}>ONCOSMART</Animated.Text>
-      </Animated.View>
+      <Text
+        style={[
+          styles.wordmark,
+          { opacity: word, transform: [{ translateY: (1 - word) * 8 }] },
+        ]}
+      >
+        ONCOSMART
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stage: {
-    width: 280,
-    height: 340,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  figureSlot: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  fill: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  figure: {
-    width: '100%',
-    height: '100%',
-  },
-  mark: {
-    alignItems: 'center',
-    justifyContent: 'flex-end',
   },
   wordmark: {
     marginTop: 11,
