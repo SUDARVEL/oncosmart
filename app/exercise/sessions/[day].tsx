@@ -6,8 +6,10 @@ import {
   FlatList,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type ViewToken,
 } from 'react-native';
@@ -35,10 +37,15 @@ import { font } from '../../../theme/fonts';
 
 export default function ExerciseSessionsScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { height: windowHeight } = useWindowDimensions();
   const { day, level: levelParam } = useLocalSearchParams<{ day: string; level?: string }>();
   const dayInLevel = Number(day) || 1;
   const level = Number(levelParam) || 1;
+  const levelIntro = (field: string) => {
+    const key = `levelStart.levels.${level}.${field}`;
+    return i18n.exists(key) ? t(key) : t(`levelStart.${field}`, { level });
+  };
 
   const language = useAppStore((state) => state.language);
   const gender = useAppStore((state) => state.gender);
@@ -252,36 +259,43 @@ export default function ExerciseSessionsScreen() {
 
       <Modal visible={showLevelStart} transparent animationType="fade" onRequestClose={() => markLevelIntroSeen(level)}>
         <View style={styles.levelStartBackdrop}>
-          <View style={styles.levelStartCard}>
-            <LevelMomentArt kind="start" height={200} />
-            <Text style={styles.levelStartTitle}>{t('levelStart.title', { level })}</Text>
-            <View style={styles.levelStartRow}>
-              <View style={styles.levelStartIcon}>
-                <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
+          <View style={[styles.levelStartCard, { maxHeight: windowHeight - 32 }]}>
+            <ScrollView
+              bounces={false}
+              showsVerticalScrollIndicator={false}
+              style={styles.levelStartScrollView}
+              contentContainerStyle={styles.levelStartScroll}
+            >
+              <LevelMomentArt kind="start" height={200} />
+              <Text style={styles.levelStartTitle}>{levelIntro('title')}</Text>
+              <View style={styles.levelStartRow}>
+                <View style={styles.levelStartIcon}>
+                  <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
+                </View>
+                <View style={styles.levelStartCopy}>
+                  <Text style={styles.levelStartRowTitle}>{levelIntro('achievementTitle')}</Text>
+                  <Text style={styles.levelStartRowText}>{levelIntro('achievementBody')}</Text>
+                </View>
               </View>
-              <View style={styles.levelStartCopy}>
-                <Text style={styles.levelStartRowTitle}>{t('levelStart.achievementTitle')}</Text>
-                <Text style={styles.levelStartRowText}>{t('levelStart.achievementBody', { level })}</Text>
+              <View style={styles.levelStartRow}>
+                <View style={styles.levelStartIcon}>
+                  <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+                </View>
+                <View style={styles.levelStartCopy}>
+                  <Text style={styles.levelStartRowTitle}>{levelIntro('difficultyTitle')}</Text>
+                  <Text style={styles.levelStartRowText}>{levelIntro('difficultyBody')}</Text>
+                </View>
               </View>
-            </View>
-            <View style={styles.levelStartRow}>
-              <View style={styles.levelStartIcon}>
-                <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
+              <View style={styles.levelStartRow}>
+                <View style={styles.levelStartIcon}>
+                  <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
+                </View>
+                <View style={styles.levelStartCopy}>
+                  <Text style={styles.levelStartRowTitle}>{levelIntro('encouragementTitle')}</Text>
+                  <Text style={styles.levelStartRowText}>{levelIntro('encouragementBody')}</Text>
+                </View>
               </View>
-              <View style={styles.levelStartCopy}>
-                <Text style={styles.levelStartRowTitle}>{t('levelStart.difficultyTitle')}</Text>
-                <Text style={styles.levelStartRowText}>{t('levelStart.difficultyBody')}</Text>
-              </View>
-            </View>
-            <View style={styles.levelStartRow}>
-              <View style={styles.levelStartIcon}>
-                <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
-              </View>
-              <View style={styles.levelStartCopy}>
-                <Text style={styles.levelStartRowTitle}>{t('levelStart.encouragementTitle')}</Text>
-                <Text style={styles.levelStartRowText}>{t('levelStart.encouragementBody')}</Text>
-              </View>
-            </View>
+            </ScrollView>
             <Pressable
               style={styles.levelStartButton}
               accessibilityRole="button"
@@ -472,6 +486,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 16,
+    gap: 8,
+  },
+  levelStartScrollView: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  levelStartScroll: {
     gap: 8,
   },
   levelStartTitle: {
