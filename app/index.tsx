@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { SplashBrandIntro } from '../components/SplashBrandIntro';
-import { SplashFooter } from '../components/SplashFooter';
 import { getCurrentSession } from '../lib/auth';
 import { bootstrapAppData } from '../lib/bootstrapAppData';
 import { isAdminSession } from '../lib/isAdmin';
@@ -111,7 +110,6 @@ export default function SplashScreen() {
         <View style={styles.centerContent}>
           <SplashBrandIntro onDone={() => setIntroDone(true)} />
         </View>
-        <SplashFooter />
       </SafeAreaView>
     </Pressable>
   );
@@ -124,12 +122,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
-    justifyContent: 'space-between',
   },
   centerContent: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 40,
   },
 });

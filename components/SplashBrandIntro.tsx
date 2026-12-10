@@ -1,95 +1,65 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text } from 'react-native';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { OncosmartLogo } from './OncosmartLogo';
-import { font } from '../theme/fonts';
 
-const LOGO_WIDTH = 132;
-const WORDMARK_COLOR = '#273573';
-
-/** Full logo is on screen the whole time. Scale runs on the UI thread. */
-const MARK_FROM = 0.82;
-const MARK_PEAK = 1.045;
-const SETTLE_MS = 1480;
+/** Swiggy's splash: the mark pops past full size, then settles with one bounce. */
+const POP_FROM = 0.18;
+const POP_PEAK = 1.14;
+const POP_MS = 480;
+const HOLD_MS = 1560;
 
 type Props = {
   onDone: () => void;
 };
 
 /**
- * The splash used by the apps in the trending set: one centered lockup
- * that scales into place and settles, then the name comes up under it.
- * The ribbon is the same graphic as login, drawn once, so it stays smooth.
+ * Same entrance as the Swiggy splash: one mark, centered, no name.
+ * It scales up past its size and bounces back. The ribbon stays fully
+ * opaque so Android keeps painting it.
  */
 export function SplashBrandIntro({ onDone }: Props) {
-  const markScale = useRef(new Animated.Value(MARK_FROM)).current;
-  const word = useRef(new Animated.Value(0)).current;
+  const { width: windowWidth } = useWindowDimensions();
+  const logoWidth = Math.round(Math.min(Math.max(windowWidth * 0.42, 148), 196));
+  const scale = useRef(new Animated.Value(POP_FROM)).current;
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
   useEffect(() => {
-    const motion = Animated.parallel([
-      Animated.sequence([
-        Animated.timing(markScale, {
-          toValue: MARK_PEAK,
-          duration: 460,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-          isInteraction: false,
-        }),
-        Animated.spring(markScale, {
-          toValue: 1,
-          friction: 6,
-          tension: 120,
-          useNativeDriver: true,
-          isInteraction: false,
-        }),
-      ]),
-      Animated.timing(word, {
-        toValue: 1,
-        duration: 420,
-        delay: 280,
+    const motion = Animated.sequence([
+      Animated.timing(scale, {
+        toValue: POP_PEAK,
+        duration: POP_MS,
         easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+        isInteraction: false,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        friction: 4,
+        tension: 120,
         useNativeDriver: true,
         isInteraction: false,
       }),
     ]);
     motion.start();
-    const done = setTimeout(() => onDoneRef.current(), SETTLE_MS);
+    const done = setTimeout(() => onDoneRef.current(), HOLD_MS);
     return () => {
       motion.stop();
       clearTimeout(done);
     };
-  }, [markScale, word]);
+  }, [scale]);
 
   return (
-    <Animated.View style={styles.stage}>
+    <View style={styles.stage}>
       <Animated.View
         collapsable={false}
         renderToHardwareTextureAndroid
-        style={{ width: LOGO_WIDTH, alignItems: 'center', transform: [{ scale: markScale }] }}
+        style={{ width: logoWidth, alignItems: 'center', transform: [{ scale }] }}
       >
-        <OncosmartLogo width={LOGO_WIDTH} showWordmark={false} />
+        <OncosmartLogo width={logoWidth} showWordmark={false} />
       </Animated.View>
-      <Animated.Text
-        style={[
-          styles.wordmark,
-          {
-            opacity: word,
-            transform: [
-              {
-                translateY: word.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [10, 0],
-                }),
-              },
-            ],
-          },
-        ]}
-      >
-        ONCOSMART
-      </Animated.Text>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -97,15 +67,5 @@ const styles = StyleSheet.create({
   stage: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  wordmark: {
-    marginTop: 11,
-    height: 20,
-    color: WORDMARK_COLOR,
-    fontSize: 16,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    includeFontPadding: false,
-    ...font('bold'),
   },
 });
