@@ -197,7 +197,36 @@
     "encouragement": "You can do them. Take your time.",
     "encouragementTitle": "Take it slow",
     "encouragementBody": "You already know how to begin. One move at a time.",
-    "continue": "Let's begin"
+    "continue": "Let's begin",
+    "levels": {
+      "1": {
+        "title": "Welcome to Level 1!",
+        "achievementTitle": "Welcome aboard",
+        "achievementBody": "Your exercise journey starts today. Let's begin with simple movements.",
+        "difficultyTitle": "Start gently",
+        "difficultyBody": "Today's exercises introduce you to movements that support your physical activity.",
+        "encouragementTitle": "Take your time",
+        "encouragementBody": "Follow each demonstration and move at a comfortable pace. Rest whenever needed."
+      },
+      "2": {
+        "title": "Level 2 starts today!",
+        "achievementTitle": "Well done!",
+        "achievementBody": "You've completed your first level. You're ready to move forward.",
+        "difficultyTitle": "A little more to do",
+        "difficultyBody": "New exercises are introduced while you continue your previous movements.",
+        "encouragementTitle": "Keep your pace",
+        "encouragementBody": "Follow the demonstrations carefully and take breaks whenever needed."
+      },
+      "3": {
+        "title": "Welcome to Level 3!",
+        "achievementTitle": "Look how far you've come!",
+        "achievementBody": "You've completed the previous levels. Keep building on your progress.",
+        "difficultyTitle": "More repetitions",
+        "difficultyBody": "Your exercises now progress to 10 repetitions. Follow the instructions carefully.",
+        "encouragementTitle": "Stay comfortable",
+        "encouragementBody": "Maintain a comfortable pace and rest whenever necessary."
+      }
+    }
   },
   "safetyDisclaimer": {
     "title": "Before you begin",

@@ -35,7 +35,7 @@ function formatUnlockTime(epochMs: number): string {
 
 export default function SessionCompleteScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { level: levelParam, day: dayParam, done: doneParam } = useLocalSearchParams<{
     level?: string;
     day?: string;
@@ -43,6 +43,10 @@ export default function SessionCompleteScreen() {
   }>();
   const level = Number(levelParam) || 1;
   const dayInLevel = Number(dayParam) || 1;
+  const nextLevelCopy = (nextLevel: number, field: string, fallbackKey: string) => {
+    const key = `levelStart.levels.${nextLevel}.${field}`;
+    return i18n.exists(key) ? t(key) : t(fallbackKey, { level, nextLevel });
+  };
 
   const sessionId = sessionKey(level, dayInLevel);
   const completedAt = useAppStore((state) => state.dayCompletedAt[sessionId]);
@@ -114,9 +118,11 @@ export default function SessionCompleteScreen() {
                 <Ionicons name="ribbon" size={18} color={colors.buttonPrimary} />
               </View>
               <View style={styles.cardCopy}>
-                <Text style={styles.cardTitle}>{t('complete.levelUpAchievementTitle')}</Text>
+                <Text style={styles.cardTitle}>
+                  {nextLevelCopy(next.level, 'achievementTitle', 'complete.levelUpAchievementTitle')}
+                </Text>
                 <Text style={styles.cardBody}>
-                  {t('complete.levelUpAchievementBody', { level, nextLevel: next.level })}
+                  {nextLevelCopy(next.level, 'achievementBody', 'complete.levelUpAchievementBody')}
                 </Text>
               </View>
             </View>
@@ -125,9 +131,11 @@ export default function SessionCompleteScreen() {
                 <Ionicons name="trending-up" size={18} color={colors.buttonPrimary} />
               </View>
               <View style={styles.cardCopy}>
-                <Text style={styles.cardTitle}>{t('complete.levelUpDifficultyTitle')}</Text>
+                <Text style={styles.cardTitle}>
+                  {nextLevelCopy(next.level, 'difficultyTitle', 'complete.levelUpDifficultyTitle')}
+                </Text>
                 <Text style={styles.cardBody}>
-                  {t('complete.levelUpDifficultyBody', { level, nextLevel: next.level })}
+                  {nextLevelCopy(next.level, 'difficultyBody', 'complete.levelUpDifficultyBody')}
                 </Text>
               </View>
             </View>
@@ -136,9 +144,11 @@ export default function SessionCompleteScreen() {
                 <Ionicons name="heart" size={18} color={colors.buttonPrimary} />
               </View>
               <View style={styles.cardCopy}>
-                <Text style={styles.cardTitle}>{t('complete.levelUpEncouragementTitle')}</Text>
+                <Text style={styles.cardTitle}>
+                  {nextLevelCopy(next.level, 'encouragementTitle', 'complete.levelUpEncouragementTitle')}
+                </Text>
                 <Text style={styles.cardBody}>
-                  {t('complete.levelUpEncouragementBody', { level, nextLevel: next.level })}
+                  {nextLevelCopy(next.level, 'encouragementBody', 'complete.levelUpEncouragementBody')}
                 </Text>
               </View>
             </View>
