@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { OncosmartLogo } from '../components/OncosmartLogo';
+import { SplashBrandIntro } from '../components/SplashBrandIntro';
 import { SplashFooter } from '../components/SplashFooter';
 import { getCurrentSession } from '../lib/auth';
 import { bootstrapAppData } from '../lib/bootstrapAppData';
@@ -17,8 +17,8 @@ import { loadCloudProfileIntoStore } from '../lib/userCloudSync';
 import { useAppStore } from '../store/useAppStore';
 import { colors } from '../theme/colors';
 
-/** Short splash — keep the app feeling snappy. */
-const SPLASH_DURATION_MS = 1200;
+/** If the intro is interrupted, still leave the splash. */
+const SPLASH_FALLBACK_MS = 9000;
 
 async function waitForStoreHydration(timeoutMs = 1500): Promise<void> {
   const persistApi = useAppStore.persist;
@@ -37,6 +37,7 @@ export default function SplashScreen() {
   const router = useRouter();
   const { i18n } = useTranslation();
   const navigated = useRef(false);
+  const [introDone, setIntroDone] = useState(false);
 
   /**
    * Auth-first product flow:
@@ -91,11 +92,14 @@ export default function SplashScreen() {
   }, [i18n, router]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      void proceed();
-    }, SPLASH_DURATION_MS);
+    if (!introDone) return;
+    void proceed();
+  }, [introDone, proceed]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIntroDone(true), SPLASH_FALLBACK_MS);
     return () => clearTimeout(timer);
-  }, [proceed]);
+  }, []);
 
   return (
     <Pressable
@@ -105,7 +109,7 @@ export default function SplashScreen() {
     >
       <SafeAreaView style={styles.screen}>
         <View style={styles.centerContent}>
-          <OncosmartLogo width={82} />
+          <SplashBrandIntro onDone={() => setIntroDone(true)} />
         </View>
         <SplashFooter />
       </SafeAreaView>
