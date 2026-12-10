@@ -23,7 +23,9 @@ type Props = {
 export function SplashBrandIntro({ onDone }: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const logoWidth = Math.round(Math.min(Math.max(windowWidth * 0.42, 148), 196));
-  const wordSize = Math.max(22, Math.round(logoWidth * 0.16));
+  // Nine bold capitals need more width than the ribbon. Size the word to itself
+  // so the last letters are not clipped by the logo box.
+  const wordSize = Math.max(20, Math.round(logoWidth / 6.9));
   const scale = useRef(new Animated.Value(POP_FROM)).current;
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -58,19 +60,20 @@ export function SplashBrandIntro({ onDone }: Props) {
       <Animated.View
         collapsable={false}
         renderToHardwareTextureAndroid
-        style={{ width: logoWidth, alignItems: 'center', transform: [{ scale }] }}
+        style={[styles.lockup, { transform: [{ scale }] }]}
       >
-        <OncosmartLogo width={logoWidth} showWordmark={false} />
+        <View style={{ width: logoWidth, alignItems: 'center' }}>
+          <OncosmartLogo width={logoWidth} showWordmark={false} />
+        </View>
         <Text
           style={[
             styles.wordmark,
             {
               fontSize: wordSize,
-              lineHeight: Math.round(wordSize * 1.15),
-              marginTop: Math.round(wordSize * 0.45),
+              lineHeight: Math.round(wordSize * 1.25),
+              marginTop: Math.round(wordSize * 0.4),
             },
           ]}
-          numberOfLines={1}
           allowFontScaling={false}
         >
           ONCOSMART
@@ -85,8 +88,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  lockup: {
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
   wordmark: {
-    alignSelf: 'stretch',
     color: WORDMARK_COLOR,
     textAlign: 'center',
     textTransform: 'uppercase',
