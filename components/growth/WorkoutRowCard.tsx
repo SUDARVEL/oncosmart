@@ -1,6 +1,6 @@
 import { CachedMediaImage } from "../CachedMediaImage";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useRoleT } from "../../lib/useRoleT";
 import { StyleSheet, Text, View, type View as RNView } from "react-native";
 
 import {
@@ -43,7 +43,7 @@ export function WorkoutRowCard({
   onPress,
   coachAnchorRef,
 }: WorkoutRowCardProps) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n, attenderMode } = useRoleT();
   const [imageFailed, setImageFailed] = useState(false);
   const remoteUri = useMemo(
     () => getRemoteUri(workout.photoSource),
@@ -113,7 +113,7 @@ export function WorkoutRowCard({
             t(workout.titleKey)}
         </Text>
         <Text style={styles.description} numberOfLines={2}>
-          {getClinicalExerciseDescription(workout.id, i18n.language) ||
+          {getClinicalExerciseDescription(workout.id, i18n.language, attenderMode) ||
             workout.description?.trim() ||
             t(workout.descriptionKey)}
         </Text>

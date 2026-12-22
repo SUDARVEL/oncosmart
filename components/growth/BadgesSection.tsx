@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SvgUri } from 'react-native-svg';
 
@@ -93,7 +93,7 @@ const BADGES: BadgeItem[] = [
 ];
 
 export function BadgesSection() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const { width: screenWidth } = useWindowDimensions();
   const levelsCompleted = useAppStore((state) => state.levelsCompleted);
   const dayCompletedAt = useAppStore((state) => state.dayCompletedAt);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useRoleT } from "../../lib/useRoleT";
 import {
   ActivityIndicator,
   Animated,
@@ -117,7 +117,7 @@ export function BadgeCelebrationModal({
   visible,
   onDismiss,
 }: BadgeCelebrationModalProps) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const scale = useRef(new Animated.Value(0.86)).current;
   const opacity = useRef(new Animated.Value(0)).current;

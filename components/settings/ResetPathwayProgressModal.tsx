@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -18,7 +18,7 @@ export function ResetPathwayProgressModal({
   onCancel,
   onConfirm,
 }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>

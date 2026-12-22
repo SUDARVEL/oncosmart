@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -37,7 +37,7 @@ function pairs(keys: DoDontKey[]): DoDontKey[][] {
 }
 
 export default function DosAndDontsScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const params = useLocalSearchParams<{ cancer?: string }>();
   const storedCancer = useAppStore((state) => state.cancerType);

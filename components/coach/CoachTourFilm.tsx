@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -53,7 +53,7 @@ export function CoachTourFilm() {
 }
 
 function CoachTourFilmBody({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const language = useAppStore((state) => state.language);
   const url = getCoachMarkVideoUrl(language);

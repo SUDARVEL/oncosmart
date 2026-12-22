@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { getWeekdayDayNames } from '../../lib/weekdayStreak';
@@ -28,7 +28,7 @@ export function StreakCard({
   weekdayLabels,
   weekRangeLabel,
 }: StreakCardProps) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useRoleT();
   const labels = useMemo(
     () => weekdayLabels ?? getWeekdayDayNames(i18n.language || 'en'),
     [weekdayLabels, i18n.language],

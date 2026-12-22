@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   FlatList,
   Modal,
@@ -36,7 +36,7 @@ type Props = {
 const CARD_GAP = 14;
 
 export function CancerTypeBottomSheet({ visible, selected, onClose, onSelect }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<CancerTypeSlug>>(null);

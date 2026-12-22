@@ -1,6 +1,6 @@
 import { CachedMediaImage } from '../CachedMediaImage';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -25,14 +25,14 @@ type Props = {
 };
 
 export function WorkoutDetailSlide({ workout, width }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n, attenderMode } = useRoleT();
   const [imageFailed, setImageFailed] = useState(false);
   const title =
     getClinicalExerciseTitle(workout.id) ||
     workout.title?.trim() ||
     t(`sessionFlow.exercises.${workout.id}.title`, { defaultValue: '' });
   const description =
-    getClinicalExerciseDescription(workout.id, i18n.language) ||
+    getClinicalExerciseDescription(workout.id, i18n.language, attenderMode) ||
     workout.description?.trim() ||
     t(`sessionFlow.exercises.${workout.id}.description`, { defaultValue: '' });
   const showPhoto = Boolean(workout.photoSource) && !imageFailed;

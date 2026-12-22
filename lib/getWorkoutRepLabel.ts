@@ -1,10 +1,8 @@
-import type { TFunction } from 'i18next';
-
 import type { WorkoutDetail } from './getWorkoutDetails';
 
 export function getWorkoutRepLabel(
   workout: Pick<WorkoutDetail, 'repType' | 'repValue' | 'displayLabel'>,
-  t: TFunction,
+  t: (key: string) => string,
 ): string {
   if (workout.repType === 'reps' || workout.displayLabel === 'REPS') {
     return t('sessionFlow.repsLabel');

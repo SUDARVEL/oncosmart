@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 
 import { SkeletonBlock } from '../ui/SkeletonBlock';
 import {
@@ -59,7 +59,7 @@ export function ExercisePlayerView({
   onBackPress,
   overlayPaused = false,
 }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n, attenderMode } = useRoleT();
   const { width: screenWidth } = useWindowDimensions();
   const [isPaused, setIsPaused] = useState(() => Platform.OS === 'web');
   const [restartToken, setRestartToken] = useState(0);
@@ -86,7 +86,7 @@ export function ExercisePlayerView({
     exercise.title?.trim() ||
     t(`sessionFlow.exercises.${exercise.id}.title`, { defaultValue: '' });
   const description =
-    getClinicalExerciseDescription(exercise.id, i18n.language) ||
+    getClinicalExerciseDescription(exercise.id, i18n.language, attenderMode) ||
     exercise.description?.trim() ||
     t(`sessionFlow.exercises.${exercise.id}.description`, { defaultValue: '' });
 

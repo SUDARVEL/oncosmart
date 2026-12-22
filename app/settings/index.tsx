@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { BottomTabBar } from '../../components/BottomTabBar';
 import { ChatFab } from '../../components/ChatFab';
 import { PulseOximeterCoachSheet } from '../../components/exercise/PulseOximeterCoachSheet';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { AttenderModeRow } from '../../components/settings/AttenderModeRow';
 import {
   CancerTypeBottomSheet,
   selectedCancerSlugFromStore,
@@ -27,7 +28,7 @@ import { useAndroidBack } from '../../hooks/useAndroidBack';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { signOut } from '../../lib/auth';
 import { goBackOr } from '../../lib/navBack';
-import { cancelNextExerciseNotification } from '../../lib/nextExerciseNotification';
+import { cancelNextExerciseNotification, syncNextExerciseNotification } from '../../lib/nextExerciseNotification';
 import { openWhatsAppSupport } from '../../lib/openWhatsAppSupport';
 import { setPreferredLanguage } from '../../lib/preferredLanguage';
 import { useIsAdmin } from '../../lib/useIsAdmin';
@@ -38,7 +39,7 @@ import { AppLanguage, useAppStore } from '../../store/useAppStore';
 import { colors } from '../../theme/colors';
 
 export default function SettingsScreen() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useRoleT();
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const language = useAppStore((state) => state.language);
@@ -47,7 +48,6 @@ export default function SettingsScreen() {
   const dayCompletedAt = useAppStore((state) => state.dayCompletedAt);
   const username = useAppStore((state) => state.username);
   const setUsername = useAppStore((state) => state.setUsername);
-  const attenderMode = useAppStore((state) => state.attenderMode);
   const setAttenderMode = useAppStore((state) => state.setAttenderMode);
   const resetApp = useAppStore((state) => state.resetApp);
   const restartCoachTour = useAppStore((state) => state.restartCoachTour);
@@ -68,9 +68,7 @@ export default function SettingsScreen() {
   const selectedLanguage: AppLanguage = language === 'ta' ? 'ta' : 'en';
   const languageLabel =
     selectedLanguage === 'ta' ? t('language.tamil') : t('language.english');
-  const profileLabel = attenderMode
-    ? t('settings.attenderModeOn')
-    : username.trim() || t('settings.myProfileDescription');
+  const profileLabel = username.trim() || t('settings.myProfileDescription');
   const cancerPathwayLabel = formatCancerTypeForDisplay(cancerType, t);
   const selectedCancerSlug = selectedCancerSlugFromStore(cancerType);
   const appVersion =
@@ -100,7 +98,15 @@ export default function SettingsScreen() {
       .catch(() => false)
       .then((saved) => {
         setAttenderModeBusy(false);
-        if (saved || useAppStore.getState().activeAuthUserId !== userId) return;
+        const current = useAppStore.getState();
+        if (current.activeAuthUserId !== userId) return;
+        if (saved) {
+          // The pending reminder was scheduled with the previous wording.
+          void syncNextExerciseNotification(current.dayCompletedAt, {
+            paused: current.progressPaused,
+          });
+          return;
+        }
         setAttenderMode(!enabled);
         setAttenderModeFailed(true);
       });
@@ -209,6 +215,11 @@ export default function SettingsScreen() {
         <CloudSyncIssueNote />
         {actionError ? <Text style={styles.actionError}>{actionError}</Text> : null}
         <View style={styles.menuAnchor}>
+          <AttenderModeRow
+            busy={attenderModeBusy}
+            failed={attenderModeFailed}
+            onChange={handleAttenderModeChange}
+          />
           <RecoveryEmailCard />
           <View collapsable={false}>
             <SettingsRow
@@ -304,15 +315,8 @@ export default function SettingsScreen() {
       <ProfileBottomSheet
         visible={profileSheetOpen}
         username={username}
-        attenderMode={attenderMode}
-        attenderModeBusy={attenderModeBusy}
-        attenderModeFailed={attenderModeFailed}
-        onClose={() => {
-          setProfileSheetOpen(false);
-          setAttenderModeFailed(false);
-        }}
+        onClose={() => setProfileSheetOpen(false)}
         onSave={handleProfileSave}
-        onAttenderModeChange={handleAttenderModeChange}
       />
 
       <LanguageBottomSheet
