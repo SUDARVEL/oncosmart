@@ -25,15 +25,16 @@ import { SettingsRow } from '../../components/settings/SettingsRow';
 import { RecoveryEmailCard } from '../../components/settings/RecoveryEmailCard';
 import { AdminTestingTools } from '../../components/admin/AdminTestingTools';
 import { useAndroidBack } from '../../hooks/useAndroidBack';
+import { useAttenderModeSwitch } from '../../hooks/useAttenderModeSwitch';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { signOut } from '../../lib/auth';
 import { goBackOr } from '../../lib/navBack';
-import { cancelNextExerciseNotification, syncNextExerciseNotification } from '../../lib/nextExerciseNotification';
+import { cancelNextExerciseNotification } from '../../lib/nextExerciseNotification';
 import { openWhatsAppSupport } from '../../lib/openWhatsAppSupport';
 import { setPreferredLanguage } from '../../lib/preferredLanguage';
 import { useIsAdmin } from '../../lib/useIsAdmin';
 import { probeOnline, setOnline } from '../../lib/networkStatus';
-import { saveAttenderMode, saveCloudProfileFromStore } from '../../lib/userCloudSync';
+import { saveCloudProfileFromStore } from '../../lib/userCloudSync';
 import { CloudSyncIssueNote } from '../../components/CloudSyncIssueNote';
 import { AppLanguage, useAppStore } from '../../store/useAppStore';
 import { colors } from '../../theme/colors';
@@ -48,7 +49,6 @@ export default function SettingsScreen() {
   const dayCompletedAt = useAppStore((state) => state.dayCompletedAt);
   const username = useAppStore((state) => state.username);
   const setUsername = useAppStore((state) => state.setUsername);
-  const setAttenderMode = useAppStore((state) => state.setAttenderMode);
   const resetApp = useAppStore((state) => state.resetApp);
   const restartCoachTour = useAppStore((state) => state.restartCoachTour);
   const gender = useAppStore((state) => state.gender);
@@ -61,8 +61,7 @@ export default function SettingsScreen() {
   const [pathwayChangeBusy, setPathwayChangeBusy] = useState(false);
   const [oximeterTipsOpen, setOximeterTipsOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [attenderModeBusy, setAttenderModeBusy] = useState(false);
-  const [attenderModeFailed, setAttenderModeFailed] = useState(false);
+  const attenderSwitch = useAttenderModeSwitch();
   const { refreshing, onRefresh } = usePullToRefresh();
 
   const selectedLanguage: AppLanguage = language === 'ta' ? 'ta' : 'en';
@@ -86,30 +85,6 @@ export default function SettingsScreen() {
   const handleProfileSave = (nextUsername: string) => {
     setUsername(nextUsername);
     setProfileSheetOpen(false);
-  };
-
-  const handleAttenderModeChange = (enabled: boolean) => {
-    const userId = useAppStore.getState().activeAuthUserId;
-    if (!userId || attenderModeBusy) return;
-    setAttenderMode(enabled);
-    setAttenderModeFailed(false);
-    setAttenderModeBusy(true);
-    void saveAttenderMode(userId, enabled)
-      .catch(() => false)
-      .then((saved) => {
-        setAttenderModeBusy(false);
-        const current = useAppStore.getState();
-        if (current.activeAuthUserId !== userId) return;
-        if (saved) {
-          // The pending reminder was scheduled with the previous wording.
-          void syncNextExerciseNotification(current.dayCompletedAt, {
-            paused: current.progressPaused,
-          });
-          return;
-        }
-        setAttenderMode(!enabled);
-        setAttenderModeFailed(true);
-      });
   };
 
   const commitCancerPathwayChange = (slug: CancerTypeSlug) => {
@@ -216,9 +191,9 @@ export default function SettingsScreen() {
         {actionError ? <Text style={styles.actionError}>{actionError}</Text> : null}
         <View style={styles.menuAnchor}>
           <AttenderModeRow
-            busy={attenderModeBusy}
-            failed={attenderModeFailed}
-            onChange={handleAttenderModeChange}
+            busy={attenderSwitch.busy}
+            failed={attenderSwitch.failed}
+            onChange={attenderSwitch.change}
           />
           <RecoveryEmailCard />
           <View collapsable={false}>

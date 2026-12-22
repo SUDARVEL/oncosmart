@@ -22,11 +22,13 @@ import { ChatFab } from "../components/ChatFab";
 import { ExerciseVideoBanner } from "../components/ExerciseVideoBanner";
 import { ResumeProgressModal } from "../components/growth/ResumeProgressModal";
 import { CloudSyncIssueNote } from "../components/CloudSyncIssueNote";
+import { AttenderSwitch } from "../components/home/AttenderSwitch";
 import { HomeAvatarButton } from "../components/home/HomeAvatarButton";
 import { ProgressLogo } from "../components/home/ProgressLogo";
 import { SkeletonBlock } from "../components/ui/SkeletonBlock";
 import { PressableScale } from "../components/PressableScale";
 import { useAndroidBack } from "../hooks/useAndroidBack";
+import { useAttenderModeSwitch } from "../hooks/useAttenderModeSwitch";
 import { useCoachTour } from "../hooks/useCoachTour";
 import { useExercisePauseGuard } from "../hooks/useExercisePauseGuard";
 import { usePullToRefresh } from "../hooks/usePullToRefresh";
@@ -87,7 +89,7 @@ function getPrimarySessionState(states: SessionState[]): SessionState {
 }
 
 export default function HomeScreen() {
-  const { t } = useRoleT();
+  const { t, i18n } = useRoleT();
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const username = useAppStore((state) => state.username);
@@ -105,6 +107,7 @@ export default function HomeScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const { registerHost, registerTarget } = useCoachTour("home");
   const { refreshing, onRefresh } = usePullToRefresh();
+  const attenderSwitch = useAttenderModeSwitch();
 
   // After logout, never keep showing a guest Home if the stack wasn't cleared.
   useEffect(() => {
@@ -218,9 +221,17 @@ export default function HomeScreen() {
         }
       >
         <View style={styles.headerRow}>
-          <Text style={styles.welcome}>
-            {t("home.welcome", { name: username || "Guest" })}
-          </Text>
+          {attenderMode ? (
+            <Text style={styles.attenderNote}>{t("home.attenderNote")}</Text>
+          ) : (
+            <Text style={[styles.welcome, i18n.language === "ta" && styles.welcomeTamil]}>
+              {t("home.welcome", { name: username || "Guest" })}
+            </Text>
+          )}
+          <AttenderSwitch
+            disabled={attenderSwitch.busy || !cloudProfileReady}
+            onChange={attenderSwitch.change}
+          />
           <View
             ref={(node) => registerTarget("home.avatar", node)}
             collapsable={false}
@@ -232,8 +243,8 @@ export default function HomeScreen() {
             />
           </View>
         </View>
-        {attenderMode ? (
-          <Text style={styles.attenderNote}>{t("home.attenderNote")}</Text>
+        {attenderSwitch.failed ? (
+          <Text style={styles.attenderError}>{t("settings.attenderModeFailed")}</Text>
         ) : null}
 
         <CloudSyncIssueNote />
@@ -580,9 +591,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 12,
   },
   welcome: {
     flex: 1,
+    minWidth: 0,
     fontSize: 21,
     ...font("semiBold"),
     color: colors.textPrimary,
@@ -590,9 +603,21 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     includeFontPadding: true,
   },
-  attenderNote: {
+  // One long word: at full size it splits mid-word beside the switch on 360px phones.
+  welcomeTamil: {
+    fontSize: 18,
+  },
+  attenderError: {
     marginTop: 8,
     marginHorizontal: 16,
+    fontSize: 12,
+    lineHeight: 18,
+    color: "#B91C1C",
+    ...font("regular"),
+  },
+  attenderNote: {
+    flex: 1,
+    minWidth: 0,
     fontSize: 13,
     lineHeight: 18,
     color: colors.textSecondary,

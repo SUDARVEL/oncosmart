@@ -130,7 +130,7 @@
   },
   "home": {
     "welcome": "Welcome, {{name}}",
-    "welcome_attender": "Caring for {{name}}",
+    "attenderSwitch": "Attender",
     "attenderNote": "Attender mode is on. You use the app; your patient watches the videos and does the exercises.",
     "changeAvatar": "Change avatar",
     "daysCompleted": "{{completed}}/{{total}} days completed",
@@ -696,7 +696,7 @@
     "myProfileSheetDescription_attender": "Update your patient's name",
     "saveProfile": "Save",
     "attenderMode": "Attender mode",
-    "attenderModeDescription": "Turn on if an attender uses the app for the patient. The wording changes to speak to the attender.",
+    "attenderModeDescription": "You use the app. The patient does the exercises.",
     "attenderModeFailed": "Couldn't save this. Check your internet and try again.",
     "language": "Language",
     "languageDescription": "Change the app language and exercise video language",
