@@ -50,7 +50,6 @@ export function CloudSyncBridge() {
   const dayCompletedAt = useAppStore((s) => s.dayCompletedAt);
   const levelsCompleted = useAppStore((s) => s.levelsCompleted);
   const coachTourSeen = useAppStore((s) => s.coachTourSeen);
-  const attenderMode = useAppStore((s) => s.attenderMode);
   const sessionBpmByKey = useAppStore((s) => s.sessionBpmByKey);
 
   useEffect(() => {
@@ -123,7 +122,6 @@ export function CloudSyncBridge() {
     dayCompletedAt,
     levelsCompleted,
     coachTourSeen,
-    attenderMode,
   ]);
 
   // Immediately persist new session completions + full snapshot.

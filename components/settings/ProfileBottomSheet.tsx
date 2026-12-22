@@ -23,6 +23,8 @@ type Props = {
   visible: boolean;
   username: string;
   attenderMode: boolean;
+  attenderModeBusy: boolean;
+  attenderModeFailed: boolean;
   onClose: () => void;
   onSave: (username: string) => void;
   onAttenderModeChange: (enabled: boolean) => void;
@@ -32,6 +34,8 @@ export function ProfileBottomSheet({
   visible,
   username,
   attenderMode,
+  attenderModeBusy,
+  attenderModeFailed,
   onClose,
   onSave,
   onAttenderModeChange,
@@ -91,10 +95,14 @@ export function ProfileBottomSheet({
               <View style={styles.modeCopy}>
                 <Text style={styles.label}>{t('settings.attenderMode')}</Text>
                 <Text style={styles.modeHint}>{t('settings.attenderModeDescription')}</Text>
+                {attenderModeFailed ? (
+                  <Text style={styles.modeError}>{t('settings.attenderModeFailed')}</Text>
+                ) : null}
               </View>
               <Switch
                 value={attenderMode}
                 onValueChange={onAttenderModeChange}
+                disabled={attenderModeBusy}
                 trackColor={{ false: '#D1D5DB', true: '#8EC8E8' }}
                 thumbColor={attenderMode ? colors.buttonPrimary : '#F3F4F6'}
                 ios_backgroundColor="#D1D5DB"
@@ -194,6 +202,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: colors.textSecondary,
+    ...font('regular'),
+  },
+  modeError: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: '#B91C1C',
     ...font('regular'),
   },
   form: {

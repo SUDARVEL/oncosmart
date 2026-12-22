@@ -629,6 +629,7 @@
     "attenderModeDescription": "Turn this on if an attender taps through the app for the patient. The patient only watches the videos and does the exercises.",
     "attenderModeOn": "On — you tap, the patient exercises",
     "attenderModeOff": "Off — the patient uses the app",
+    "attenderModeFailed": "Couldn't save this. Check your internet and try again.",
     "language": "Language",
     "languageDescription": "Change the app language and exercise video language",
     "changePassword": "Change Password",
