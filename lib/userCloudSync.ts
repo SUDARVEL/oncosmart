@@ -246,7 +246,11 @@ export async function loadSessionBpmIntoStore(patientId: string): Promise<void> 
   }
 }
 
-/** Push current local store profile/progress to Supabase for this auth user. */
+/**
+ * Push current local store profile/progress to Supabase for this auth user.
+ * Leaves out attender_mode: an admin can change it for this ID, and this
+ * snapshot may still hold the old value. See saveAttenderMode.
+ */
 export async function saveCloudProfileFromStore(userId: string): Promise<boolean> {
   const supabase = getSupabase();
   if (!supabase) return false;
@@ -293,7 +297,6 @@ export async function saveCloudProfileFromStore(userId: string): Promise<boolean
       levels_completed: state.levelsCompleted,
       onboarding_complete: onboardingComplete,
       coach_tour_seen: state.coachTourSeen === true,
-      attender_mode: state.attenderMode === true,
       updated_at: new Date().toISOString(),
     })
     .eq('id', patientId);
@@ -358,6 +361,23 @@ export async function flushProgressToCloud(userId?: string | null): Promise<bool
     });
   }
 
+  return true;
+}
+
+/** Save the attender switch when someone changes it on this phone. */
+export async function saveAttenderMode(userId: string, enabled: boolean): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const patientId = await ensurePatientRow(userId);
+  if (!patientId) return false;
+  const { error } = await supabase
+    .from('patients')
+    .update({ attender_mode: enabled, updated_at: new Date().toISOString() })
+    .eq('id', patientId);
+  if (error) {
+    console.warn('[CloudSync] attender_mode save failed', error.message);
+    return false;
+  }
   return true;
 }
 

@@ -32,7 +32,7 @@ import { openWhatsAppSupport } from '../../lib/openWhatsAppSupport';
 import { setPreferredLanguage } from '../../lib/preferredLanguage';
 import { useIsAdmin } from '../../lib/useIsAdmin';
 import { probeOnline, setOnline } from '../../lib/networkStatus';
-import { saveCloudProfileFromStore } from '../../lib/userCloudSync';
+import { saveAttenderMode, saveCloudProfileFromStore } from '../../lib/userCloudSync';
 import { CloudSyncIssueNote } from '../../components/CloudSyncIssueNote';
 import { AppLanguage, useAppStore } from '../../store/useAppStore';
 import { colors } from '../../theme/colors';
@@ -61,6 +61,8 @@ export default function SettingsScreen() {
   const [pathwayChangeBusy, setPathwayChangeBusy] = useState(false);
   const [oximeterTipsOpen, setOximeterTipsOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [attenderModeBusy, setAttenderModeBusy] = useState(false);
+  const [attenderModeFailed, setAttenderModeFailed] = useState(false);
   const { refreshing, onRefresh } = usePullToRefresh();
 
   const selectedLanguage: AppLanguage = language === 'ta' ? 'ta' : 'en';
@@ -86,6 +88,22 @@ export default function SettingsScreen() {
   const handleProfileSave = (nextUsername: string) => {
     setUsername(nextUsername);
     setProfileSheetOpen(false);
+  };
+
+  const handleAttenderModeChange = (enabled: boolean) => {
+    const userId = useAppStore.getState().activeAuthUserId;
+    if (!userId || attenderModeBusy) return;
+    setAttenderMode(enabled);
+    setAttenderModeFailed(false);
+    setAttenderModeBusy(true);
+    void saveAttenderMode(userId, enabled)
+      .catch(() => false)
+      .then((saved) => {
+        setAttenderModeBusy(false);
+        if (saved || useAppStore.getState().activeAuthUserId !== userId) return;
+        setAttenderMode(!enabled);
+        setAttenderModeFailed(true);
+      });
   };
 
   const commitCancerPathwayChange = (slug: CancerTypeSlug) => {
@@ -287,9 +305,14 @@ export default function SettingsScreen() {
         visible={profileSheetOpen}
         username={username}
         attenderMode={attenderMode}
-        onClose={() => setProfileSheetOpen(false)}
+        attenderModeBusy={attenderModeBusy}
+        attenderModeFailed={attenderModeFailed}
+        onClose={() => {
+          setProfileSheetOpen(false);
+          setAttenderModeFailed(false);
+        }}
         onSave={handleProfileSave}
-        onAttenderModeChange={setAttenderMode}
+        onAttenderModeChange={handleAttenderModeChange}
       />
 
       <LanguageBottomSheet
