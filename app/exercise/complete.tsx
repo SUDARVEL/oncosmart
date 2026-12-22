@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -35,7 +35,7 @@ function formatUnlockTime(epochMs: number): string {
 
 export default function SessionCompleteScreen() {
   const router = useRouter();
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useRoleT();
   const { level: levelParam, day: dayParam, done: doneParam } = useLocalSearchParams<{
     level?: string;
     day?: string;

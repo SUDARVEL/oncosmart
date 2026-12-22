@@ -7,6 +7,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
@@ -31,6 +32,7 @@ import {
   summarizeSessionFeedback,
   type AdminPatientProgress,
 } from '../lib/adminProgress';
+import { setAdminAttenderMode } from '../lib/adminAttenderMode';
 import { formatCancerTypeForDisplay, normalizeCancerTypeSlug } from '../lib/cancerPathway';
 import { signOut } from '../lib/auth';
 import { useAppStore } from '../store/useAppStore';
@@ -103,10 +105,12 @@ function PatientCard({
   patient,
   expanded,
   onToggle,
+  onAttenderModeChange,
 }: {
   patient: AdminPatientProgress;
   expanded: boolean;
   onToggle: () => void;
+  onAttenderModeChange: (enabled: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
   const sessionRows = useMemo(() => buildAdminSessionRows(patient), [patient]);
@@ -221,6 +225,11 @@ function PatientCard({
             <Text style={styles.badgeText}>{t('admin.quit')}</Text>
           </View>
         ) : null}
+        {patient.attenderMode ? (
+          <View style={[styles.badge, styles.badgeOk]}>
+            <Text style={styles.badgeText}>{t('admin.attenderModeOn')}</Text>
+          </View>
+        ) : null}
       </View>
 
       {patient.progressPaused ? (
@@ -297,6 +306,20 @@ function PatientCard({
 
       {expanded ? (
         <View style={styles.detailBlock}>
+          <View style={styles.attenderRow}>
+            <View style={styles.attenderCopy}>
+              <Text style={styles.attenderTitle}>{t('admin.attenderMode')}</Text>
+              <Text style={styles.attenderHint}>{t('admin.attenderModeHint')}</Text>
+            </View>
+            <Switch
+              value={patient.attenderMode}
+              onValueChange={onAttenderModeChange}
+              trackColor={{ false: '#D1D5DB', true: '#8EC8E8' }}
+              thumbColor={patient.attenderMode ? colors.buttonPrimary : '#F3F4F6'}
+              ios_backgroundColor="#D1D5DB"
+              accessibilityLabel={t('admin.attenderMode')}
+            />
+          </View>
           <Text style={styles.detailLine}>
             {t('admin.email')}: {patient.accountEmail}
           </Text>
@@ -456,6 +479,24 @@ export default function AdminScreen() {
 
   const toggleExpanded = useCallback((userId: string) => {
     setExpandedId((prev) => (prev === userId ? null : userId));
+  }, []);
+
+  const handleAttenderModeChange = useCallback((userId: string, enabled: boolean) => {
+    setPatients((prev) =>
+      prev.map((row) => (row.userId === userId ? { ...row, attenderMode: enabled } : row)),
+    );
+    if (useAppStore.getState().activeAuthUserId === userId) {
+      useAppStore.getState().setAttenderMode(enabled);
+    }
+    void setAdminAttenderMode(userId, enabled).then((result) => {
+      if (result.ok) return;
+      setPatients((prev) =>
+        prev.map((row) => (row.userId === userId ? { ...row, attenderMode: !enabled } : row)),
+      );
+      if (useAppStore.getState().activeAuthUserId === userId) {
+        useAppStore.getState().setAttenderMode(!enabled);
+      }
+    });
   }, []);
 
   const load = useCallback(async (mode: 'initial' | 'refresh' = 'initial') => {
@@ -669,6 +710,9 @@ export default function AdminScreen() {
                   patient={patient}
                   expanded
                   onToggle={() => toggleExpanded(patient.userId)}
+                  onAttenderModeChange={(enabled) =>
+                    handleAttenderModeChange(patient.userId, enabled)
+                  }
                 />
               )}
             />
@@ -679,6 +723,9 @@ export default function AdminScreen() {
                 patient={patient}
                 expanded={expandedId === patient.userId}
                 onToggle={() => toggleExpanded(patient.userId)}
+                onAttenderModeChange={(enabled) =>
+                  handleAttenderModeChange(patient.userId, enabled)
+                }
               />
             ))
           )}
@@ -1195,5 +1242,28 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     flexShrink: 1,
     textAlign: 'right',
+  },
+  attenderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 8,
+    marginBottom: 8,
+  },
+  attenderCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  attenderTitle: {
+    ...font('semiBold'),
+    fontSize: 14,
+    color: colors.textPrimary,
+  },
+  attenderHint: {
+    ...font('regular'),
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textMuted,
   },
 });

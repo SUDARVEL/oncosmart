@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   Modal,
   Pressable,
@@ -21,7 +21,7 @@ type Props = {
 };
 
 export function PulseOximeterModal({ visible, maxBpm, onCancel, onStart }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const [bpmInput, setBpmInput] = useState('');
 
   useEffect(() => {

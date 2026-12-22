@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../../lib/useRoleT';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,7 +14,7 @@ import { colors } from '../../../theme/colors';
 import { font } from '../../../theme/fonts';
 
 export default function ParqResultScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { preview, from } = useLocalSearchParams<{ preview?: string; from?: string }>();
   const review = isOnboardingReview(from);

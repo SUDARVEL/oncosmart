@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -15,7 +15,7 @@ type Props = {
  * Yes means the patient feels ready and does not have a fever.
  */
 export function ReadyToBeginModal({ visible, onYes, onNo }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onNo}>

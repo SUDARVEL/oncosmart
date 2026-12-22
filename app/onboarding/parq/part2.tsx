@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,7 +14,7 @@ const PART2_KEYS = ['q5', 'q6', 'q7'] as const;
 const PART2_OFFSET = 4;
 
 export default function ParqPart2Screen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const review = isOnboardingReview(from);

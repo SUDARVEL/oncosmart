@@ -129,7 +129,7 @@ export async function loadCloudProfileIntoStore(userId: string): Promise<CloudLo
   const { data, error } = await supabase
     .from('patients')
     .select(
-      'id,user_id,name,language,gender,avatar,age,age_range,cancer_type,treatment_undergoing,underwent_surgery,anaemia_diagnosed,breast_side,parq_answers,parq_cleared,progress_paused,progress_hold_type,pause_reason,pause_reason_note,quit_reason,quit_reason_note,pain_scores,day_completed_at,levels_completed,onboarding_complete,coach_tour_seen',
+      'id,user_id,name,language,gender,avatar,age,age_range,cancer_type,treatment_undergoing,underwent_surgery,anaemia_diagnosed,breast_side,attender_mode,parq_answers,parq_cleared,progress_paused,progress_hold_type,pause_reason,pause_reason_note,quit_reason,quit_reason_note,pain_scores,day_completed_at,levels_completed,onboarding_complete,coach_tour_seen',
     )
     .eq('user_id', userId)
     .maybeSingle();
@@ -195,6 +195,7 @@ export async function loadCloudProfileIntoStore(userId: string): Promise<CloudLo
         : getCompletedLevelsCount(dayCompletedAt),
     // First-time onboarded users only; anyone with a completed day skips auto tips.
     coachTourSeen: data.coach_tour_seen === true || hasCompletedAnyDay,
+    attenderMode: data.attender_mode === true,
   });
 
   await loadSessionBpmIntoStore(patientId);
@@ -292,6 +293,7 @@ export async function saveCloudProfileFromStore(userId: string): Promise<boolean
       levels_completed: state.levelsCompleted,
       onboarding_complete: onboardingComplete,
       coach_tour_seen: state.coachTourSeen === true,
+      attender_mode: state.attenderMode === true,
       updated_at: new Date().toISOString(),
     })
     .eq('id', patientId);

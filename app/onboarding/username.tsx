@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -24,7 +24,7 @@ import { font } from '../../theme/fonts';
 import { uiText } from '../../theme/typography';
 
 export default function UsernameScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const review = isOnboardingReview(from);

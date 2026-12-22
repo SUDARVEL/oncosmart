@@ -47,6 +47,8 @@ export default function SettingsScreen() {
   const dayCompletedAt = useAppStore((state) => state.dayCompletedAt);
   const username = useAppStore((state) => state.username);
   const setUsername = useAppStore((state) => state.setUsername);
+  const attenderMode = useAppStore((state) => state.attenderMode);
+  const setAttenderMode = useAppStore((state) => state.setAttenderMode);
   const resetApp = useAppStore((state) => state.resetApp);
   const restartCoachTour = useAppStore((state) => state.restartCoachTour);
   const gender = useAppStore((state) => state.gender);
@@ -64,7 +66,9 @@ export default function SettingsScreen() {
   const selectedLanguage: AppLanguage = language === 'ta' ? 'ta' : 'en';
   const languageLabel =
     selectedLanguage === 'ta' ? t('language.tamil') : t('language.english');
-  const profileLabel = username.trim() || t('settings.myProfileDescription');
+  const profileLabel = attenderMode
+    ? t('settings.attenderModeOn')
+    : username.trim() || t('settings.myProfileDescription');
   const cancerPathwayLabel = formatCancerTypeForDisplay(cancerType, t);
   const selectedCancerSlug = selectedCancerSlugFromStore(cancerType);
   const appVersion =
@@ -282,8 +286,10 @@ export default function SettingsScreen() {
       <ProfileBottomSheet
         visible={profileSheetOpen}
         username={username}
+        attenderMode={attenderMode}
         onClose={() => setProfileSheetOpen(false)}
         onSave={handleProfileSave}
+        onAttenderModeChange={setAttenderMode}
       />
 
       <LanguageBottomSheet

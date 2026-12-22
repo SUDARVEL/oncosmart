@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   FlatList,
   Modal,
@@ -60,7 +60,7 @@ export function PulseOximeterCoachSheet({
   onDone,
   onDismiss,
 }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const language = useAppStore((state) => state.language);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -67,7 +67,7 @@ function ChoiceChip({ label, selected, onPress, compact = false }: ChoiceChipPro
 
 /** Treatment, surgery, and anaemia — cancer pathway is chosen on the previous screen. */
 export default function TreatmentScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const review = isOnboardingReview(from);

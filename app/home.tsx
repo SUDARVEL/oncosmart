@@ -91,6 +91,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const username = useAppStore((state) => state.username);
+  const attenderMode = useAppStore((state) => state.attenderMode);
   const avatar = useAppStore((state) => state.avatar);
   const gender = useAppStore((state) => state.gender);
   const isFemaleUser = avatar === "female" || (!avatar && gender === "female");
@@ -231,6 +232,9 @@ export default function HomeScreen() {
             />
           </View>
         </View>
+        {attenderMode ? (
+          <Text style={styles.attenderNote}>{t("home.attenderNote")}</Text>
+        ) : null}
 
         <CloudSyncIssueNote />
 
@@ -585,6 +589,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     lineHeight: 32,
     includeFontPadding: true,
+  },
+  attenderNote: {
+    marginTop: 8,
+    marginHorizontal: 16,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textSecondary,
+    ...font("regular"),
   },
   progressSection: {
     marginTop: 16,

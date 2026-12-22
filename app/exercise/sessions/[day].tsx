@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../../lib/useRoleT';
 import {
   FlatList,
   Modal,
@@ -37,7 +37,7 @@ import { font } from '../../../theme/fonts';
 
 export default function ExerciseSessionsScreen() {
   const router = useRouter();
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useRoleT();
   const { height: windowHeight } = useWindowDimensions();
   const { day, level: levelParam } = useLocalSearchParams<{ day: string; level?: string }>();
   const dayInLevel = Number(day) || 1;
