@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -16,7 +16,7 @@ type Props = {
  * Shown when the patient tries to start/open an exercise while progress is paused.
  */
 export function ResumeProgressModal({ visible, onClose, onResume }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

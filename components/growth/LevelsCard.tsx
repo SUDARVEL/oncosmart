@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import type { Ref } from "react";
-import { useTranslation } from "react-i18next";
+import { useRoleT } from "../../lib/useRoleT";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 
@@ -38,7 +38,7 @@ export function LevelsCard({
   onResume,
   pauseAnchorRef,
 }: LevelsCardProps) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const isFemale = avatar === "female";
   const avatarSource = isFemale
     ? GROWTH_ASSETS.femaleAvatarGrowth

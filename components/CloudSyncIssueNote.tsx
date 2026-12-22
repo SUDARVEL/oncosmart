@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../lib/useRoleT';
 import { StyleSheet, Text } from 'react-native';
 
 import { useAppStore } from '../store/useAppStore';
@@ -9,7 +9,7 @@ import { uiText } from '../theme/typography';
  * phone being offline. The no-internet screen covers that case.
  */
 export function CloudSyncIssueNote() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const ready = useAppStore((state) => state.cloudProfileReady);
   const issue = useAppStore((state) => state.cloudSyncIssue);
 

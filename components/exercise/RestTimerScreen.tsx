@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,7 +26,7 @@ function formatClock(totalSeconds: number): string {
 }
 
 export function RestTimerScreen({ seconds, onComplete, onBackPress }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const [remaining, setRemaining] = useState(seconds);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;

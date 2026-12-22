@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -47,7 +47,7 @@ function GuidelineCard({ icon, title, description, onPress }: GuidelineCardProps
 }
 
 export default function GuidelinesScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const cancerType = useAppStore((state) => state.cancerType);
   const selected = normalizeCancerTypeSlug(cancerType);

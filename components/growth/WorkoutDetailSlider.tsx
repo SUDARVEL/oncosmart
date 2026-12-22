@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   Dimensions,
   FlatList,
@@ -43,7 +43,7 @@ export function WorkoutDetailSlider({
   initialIndex,
   onClose,
 }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<WorkoutDetail>>(null);
   const [activeIndex, setActiveIndex] = useState(initialIndex);

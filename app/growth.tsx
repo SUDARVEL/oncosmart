@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../lib/useRoleT';
 import {
   RefreshControl,
   ScrollView,
@@ -43,7 +43,7 @@ import { colors } from '../theme/colors';
 const LEVELS_TOTAL = 4;
 
 export default function GrowthScreen() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useRoleT();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<GrowthTab>('progress');
   const [showPauseReason, setShowPauseReason] = useState(false);

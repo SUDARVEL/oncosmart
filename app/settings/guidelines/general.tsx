@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,7 +15,7 @@ import { colors } from '../../../theme/colors';
 import { uiText } from '../../../theme/typography';
 
 export default function GeneralInstructionsScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const gender = useAppStore((state) => state.gender);
   const avatar = useAppStore((state) => state.avatar);

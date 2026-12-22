@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { useTranslation } from "react-i18next";
+import { useRoleT } from "../../lib/useRoleT";
 import { StyleSheet, Text, View, type View as RNView } from "react-native";
 
 import { useExercisePauseGuard } from "../../hooks/useExercisePauseGuard";
@@ -26,7 +26,7 @@ type WorkoutsSectionProps = {
 };
 
 export function WorkoutsSection({ firstCardAnchorRef }: WorkoutsSectionProps = {}) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const language = useAppStore((state) => state.language);
   const gender = useAppStore((state) => state.gender);
   const avatar = useAppStore((state) => state.avatar);

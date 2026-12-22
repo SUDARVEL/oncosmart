@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -44,7 +44,7 @@ export function PainProgressCard({
   weekRangeLabel,
   paused = false,
 }: PainProgressCardProps) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const xLabels = weekdayLabels?.length === 7 ? weekdayLabels : [...DEFAULT_X_LABELS];
   const currentScore =
     [...scoresByDay].reverse().find((v): v is number => typeof v === 'number') ?? fallbackScore;

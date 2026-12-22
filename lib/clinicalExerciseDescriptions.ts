@@ -4,6 +4,10 @@
  * cancer type. Language follows the app language.
  */
 
+import {
+  ATTENDER_ARM_CIRCLES_SHORT_LEVER,
+  getAttenderExerciseDescription,
+} from './attenderExerciseDescriptions';
 import { exerciseSlugFromId } from './phase2PlaceholderMedia';
 
 export type ClinicalExerciseDescription = {
@@ -284,13 +288,18 @@ export function getClinicalExerciseTitle(exerciseId: string): string | null {
 export function getClinicalExerciseDescription(
   exerciseId: string,
   language: string | null | undefined,
+  attenderMode = false,
 ): string | null {
   const slug = exerciseSlugFromId(exerciseId || '');
   const lang =
     language === 'ta' || (language ?? '').toLowerCase().startsWith('ta')
       ? 'ta'
       : 'en';
-  if (isBreastLevel1ArmCircles(exerciseId)) return ARM_CIRCLES_SHORT_LEVER[lang];
+  if (isBreastLevel1ArmCircles(exerciseId)) {
+    return (attenderMode ? ATTENDER_ARM_CIRCLES_SHORT_LEVER : ARM_CIRCLES_SHORT_LEVER)[lang];
+  }
+  const attenderCopy = attenderMode ? getAttenderExerciseDescription(slug, lang) : null;
+  if (attenderCopy) return attenderCopy;
   const direct = CLINICAL_EXERCISE_DESCRIPTIONS[slug];
   if (direct) return direct[lang];
   const base = slug.replace(/-(left|right)$/i, '');

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useRoleT } from "../lib/useRoleT";
 import {
   Dimensions,
   NativeScrollEvent,
@@ -87,7 +87,7 @@ function getPrimarySessionState(states: SessionState[]): SessionState {
 }
 
 export default function HomeScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const username = useAppStore((state) => state.username);
@@ -386,7 +386,7 @@ function DayCard({
   avatar: "male" | "female" | null;
   gender: "male" | "female" | "prefer_not_to_say" | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const {
     status,
     remainingMs,

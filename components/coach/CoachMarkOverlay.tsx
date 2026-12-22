@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   Animated,
   Easing,
@@ -68,7 +68,7 @@ export function CoachMarkOverlay({
   finale = false,
   onSkip,
 }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const [cardHeight, setCardHeight] = useState(140);
   const [overlaySize, setOverlaySize] = useState({ width: 0, height: 0 });

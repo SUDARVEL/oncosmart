@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../lib/useRoleT';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ function useOnlineStatus(): boolean | null {
 /** The only no-internet screen. Other red offline messages stay hidden. */
 export function OfflineBanner() {
   const online = useOnlineStatus();
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const [checking, setChecking] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 

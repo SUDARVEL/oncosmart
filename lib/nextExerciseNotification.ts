@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import i18n from '../i18n';
+import { useAppStore } from '../store/useAppStore';
 import {
   getNextSession,
   parseSessionKey,
@@ -18,6 +19,14 @@ export const EXERCISE_REMINDER_CHANNEL_ID = 'exercise-reminders';
 const NOTIFIED_UNLOCK_AT_KEY = 'oncosmart.notifications.notifiedUnlockAt';
 
 let handlerConfigured = false;
+
+/** Notification text in the attender's wording when this ID has attender mode on. */
+function roleT(key: string, options?: Record<string, unknown>): string {
+  return i18n.t(key, {
+    ...options,
+    context: useAppStore.getState().attenderMode ? 'attender' : undefined,
+  });
+}
 
 async function getNotifiedUnlockAt(): Promise<number | null> {
   try {
@@ -168,15 +177,15 @@ export async function presentDayCompletedNotification(params: {
   if (!allowed) return;
 
   const next = getNextSession(params.level, params.dayInLevel);
-  const title = i18n.t('notifications.dayCompletedTitle');
+  const title = roleT('notifications.dayCompletedTitle');
   const body = next
-    ? i18n.t('notifications.dayCompletedBody', {
+    ? roleT('notifications.dayCompletedBody', {
         level: params.level,
         day: params.dayInLevel,
         nextLevel: next.level,
         nextDay: next.dayInLevel,
       })
-    : i18n.t('notifications.dayCompletedFinalBody', {
+    : roleT('notifications.dayCompletedFinalBody', {
         level: params.level,
         day: params.dayInLevel,
       });
@@ -227,8 +236,8 @@ export async function scheduleNextExerciseNotification(params: {
   const completedAt = params.completedAt ?? Date.now();
   const unlockAt = completedAt + UNLOCK_DELAY_MS;
 
-  const title = i18n.t('notifications.nextExerciseTitle');
-  const body = i18n.t('notifications.nextExerciseBody', {
+  const title = roleT('notifications.nextExerciseTitle');
+  const body = roleT('notifications.nextExerciseBody', {
     level: next.level,
     day: next.dayInLevel,
   });
