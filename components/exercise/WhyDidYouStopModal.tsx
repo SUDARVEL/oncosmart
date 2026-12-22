@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -33,7 +33,7 @@ const OPTIONS: { reason: Exclude<StopReason, 'other'>; labelKey: string }[] = [
 ];
 
 export function WhyDidYouStopModal({ visible, onClose, onSelect }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const [otherOpen, setOtherOpen] = useState(false);
   const [note, setNote] = useState('');

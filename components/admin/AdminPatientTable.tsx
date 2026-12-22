@@ -86,6 +86,11 @@ export function AdminPatientTable({ patients, expandedId, onToggle, renderExpand
                     <Text style={styles.secondaryText} numberOfLines={1}>
                       {patient.accountUsername || patient.accountEmail || '—'}
                     </Text>
+                    {patient.attenderMode ? (
+                      <Text style={styles.attenderHint} numberOfLines={1}>
+                        {t('admin.attenderModeOn')}
+                      </Text>
+                    ) : null}
                   </View>
                   <View style={[styles.cell, styles.colStatus]}>
                     <View style={[styles.statusPill, { backgroundColor: tone.bg }]}>
@@ -193,6 +198,11 @@ const styles = StyleSheet.create({
   secondaryText: {
     ...uiText(11, 'regular'),
     color: colors.textMuted,
+  },
+  attenderHint: {
+    ...uiText(10, 'semiBold'),
+    color: '#15803D',
+    marginTop: 2,
   },
   statusPill: {
     alignSelf: 'flex-start',

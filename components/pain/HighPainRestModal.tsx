@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -17,7 +17,7 @@ type Props = {
  * they can rest and do the session later. Tamil + English via i18n.
  */
 export function HighPainRestModal({ visible, onRest, onContinue }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onContinue}>

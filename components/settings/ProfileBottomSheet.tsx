@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
@@ -21,12 +22,21 @@ import { uiText } from '../../theme/typography';
 type Props = {
   visible: boolean;
   username: string;
+  attenderMode: boolean;
   onClose: () => void;
   onSave: (username: string) => void;
+  onAttenderModeChange: (enabled: boolean) => void;
 };
 
-export function ProfileBottomSheet({ visible, username, onClose, onSave }: Props) {
-  const { t } = useTranslation();
+export function ProfileBottomSheet({
+  visible,
+  username,
+  attenderMode,
+  onClose,
+  onSave,
+  onAttenderModeChange,
+}: Props) {
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(username);
 
@@ -76,6 +86,21 @@ export function ProfileBottomSheet({ visible, username, onClose, onSave }: Props
             </View>
 
             <Text style={styles.subtitle}>{t('settings.myProfileSheetDescription')}</Text>
+
+            <View style={styles.modeRow}>
+              <View style={styles.modeCopy}>
+                <Text style={styles.label}>{t('settings.attenderMode')}</Text>
+                <Text style={styles.modeHint}>{t('settings.attenderModeDescription')}</Text>
+              </View>
+              <Switch
+                value={attenderMode}
+                onValueChange={onAttenderModeChange}
+                trackColor={{ false: '#D1D5DB', true: '#8EC8E8' }}
+                thumbColor={attenderMode ? colors.buttonPrimary : '#F3F4F6'}
+                ios_backgroundColor="#D1D5DB"
+                accessibilityLabel={t('settings.attenderMode')}
+              />
+            </View>
 
             <View style={styles.form}>
               <Text style={styles.label}>{t('username.label')}</Text>
@@ -151,6 +176,23 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 15,
     lineHeight: 22,
+    color: colors.textSecondary,
+    ...font('regular'),
+  },
+  modeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 4,
+  },
+  modeCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  modeHint: {
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.textSecondary,
     ...font('regular'),
   },

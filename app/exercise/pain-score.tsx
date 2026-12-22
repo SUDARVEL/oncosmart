@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,7 +18,7 @@ import { font } from '../../theme/fonts';
 
 export default function PainScoreScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const { day, level: levelParam } = useLocalSearchParams<{ day?: string; level?: string }>();
   const dayInLevel = Number(day) || 1;
   const level = Number(levelParam) || 1;

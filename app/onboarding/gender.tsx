@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,7 +19,7 @@ const GENDER_OPTIONS: { id: AppGender; labelKey: string }[] = [
 ];
 
 export default function GenderScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const review = isOnboardingReview(from);

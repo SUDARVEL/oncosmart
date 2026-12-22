@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,7 +22,7 @@ import { uiText } from '../../theme/typography';
 
 /** Cancer pathway picker — Breast / Thorax / Abdomen / Head & Neck. */
 export default function CancerPathwayScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const review = isOnboardingReview(from);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   Modal,
   Pressable,
@@ -18,7 +18,7 @@ type Props = {
 };
 
 export function EndBpmModal({ visible, onSubmit }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const [bpmInput, setBpmInput] = useState('');
 
   useEffect(() => {

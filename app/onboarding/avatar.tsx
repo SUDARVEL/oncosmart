@@ -1,7 +1,7 @@
 import { Asset } from 'expo-asset';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,7 +26,7 @@ Asset.fromModule(MALE_PICKER).downloadAsync().catch(() => undefined);
 Asset.fromModule(FEMALE_PICKER).downloadAsync().catch(() => undefined);
 
 export default function AvatarScreen() {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const isFromHome = from === 'home';

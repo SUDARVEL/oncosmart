@@ -3,7 +3,7 @@ import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getPainTheme, PAIN_MAX, PAIN_MIN } from '../../lib/painScore';
@@ -25,7 +25,7 @@ type Props = {
 };
 
 export function PainScorePanel({ score, onScoreChange, onContinue }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const [trackWidth, setTrackWidth] = useState(0);
   const theme = getPainTheme(score, {
     noPain: t('pain.noPain'),

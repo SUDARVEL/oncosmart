@@ -63,6 +63,8 @@ export type AppStateSnapshot = {
   coachTourSeen: boolean;
   /** Levels whose fresh-start illustration has already been shown. */
   seenLevelIntros: number[];
+  /** Attender taps this ID; the patient watches videos and does the exercises. */
+  attenderMode: boolean;
 };
 
 type CloudHydrateInput = Partial<AppStateSnapshot>;
@@ -127,6 +129,7 @@ type AppState = AppStateSnapshot & {
   setLevelsCompleted: (count: number) => void;
   setActiveAuthUserId: (userId: string | null) => void;
   setCoachTourSeen: (seen: boolean) => void;
+  setAttenderMode: (enabled: boolean) => void;
   markLevelIntroSeen: (level: number) => void;
   setCoachTourStep: (step: number | null) => void;
   setCloudProfileReady: (ready: boolean) => void;
@@ -213,6 +216,7 @@ export const useAppStore = create<AppState>()(
       activeAuthUserId: null,
       coachTourSeen: false,
       seenLevelIntros: [],
+      attenderMode: false,
       coachTourStep: null,
       cloudProfileReady: false,
       cloudSyncIssue: null,
@@ -305,6 +309,7 @@ export const useAppStore = create<AppState>()(
       setLevelsCompleted: (count) => set({ levelsCompleted: count }),
       setActiveAuthUserId: (userId) => set({ activeAuthUserId: userId }),
       setCoachTourSeen: (seen) => set({ coachTourSeen: Boolean(seen) }),
+      setAttenderMode: (enabled) => set({ attenderMode: Boolean(enabled) }),
       markLevelIntroSeen: (level) =>
         set((state) => {
           const seen = state.seenLevelIntros ?? [];
@@ -434,6 +439,7 @@ export const useAppStore = create<AppState>()(
           activeAuthUserId: null,
           coachTourSeen: false,
           seenLevelIntros: [],
+          attenderMode: false,
           coachTourStep: null,
           cloudProfileReady: false,
           cloudSyncIssue: null,
@@ -476,6 +482,7 @@ export const useAppStore = create<AppState>()(
         activeAuthUserId: state.activeAuthUserId,
         coachTourSeen: state.coachTourSeen,
         seenLevelIntros: state.seenLevelIntros,
+        attenderMode: state.attenderMode,
         devUnlockOverride: state.devUnlockOverride,
       }),
     },

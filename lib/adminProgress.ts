@@ -37,6 +37,7 @@ export type AdminPatientProgress = {
   treatmentUndergoing: TreatmentType | null;
   underwentSurgery: boolean | null;
   breastSide: BreastSide | null;
+  attenderMode: boolean;
   onboardingComplete: boolean;
   progressPaused: boolean;
   progressHoldType: ProgressHoldType | null;
@@ -269,6 +270,7 @@ type RpcRow = {
   treatment_undergoing: string | null;
   underwent_surgery: boolean | null;
   breast_side: string | null;
+  attender_mode: boolean | null;
   onboarding_complete: boolean | null;
   progress_paused: boolean | null;
   progress_hold_type: string | null;
@@ -348,6 +350,7 @@ export async function fetchAdminPatientProgress(): Promise<AdminProgressLoad> {
         row.breast_side === 'left' || row.breast_side === 'right' || row.breast_side === 'both'
           ? row.breast_side
           : null,
+      attenderMode: row.attender_mode === true,
       onboardingComplete: Boolean(row.onboarding_complete),
       progressPaused,
       progressHoldType: progressPaused ? 'pause' : null,

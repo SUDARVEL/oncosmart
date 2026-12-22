@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -39,7 +39,7 @@ const PRESET_REASONS: { reason: Exclude<PauseReason, 'other'>; labelKey: string 
  * Preset reasons submit immediately. "Any other" asks for a short note first.
  */
 export function PauseReasonModal({ visible, holdType, onClose, onSelect }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const isQuit = holdType === 'quit';
   const [otherOpen, setOtherOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -15,7 +15,7 @@ type Props = {
  * before fever readiness and heart-rate checks.
  */
 export function ExerciseSafetyDisclaimerModal({ visible, onContinue, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
 
   return (
     <Modal

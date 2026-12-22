@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRoleT } from '../../lib/useRoleT';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -32,7 +32,7 @@ const OPTIONS: { id: Exclude<SessionFeedback, 'other'>; labelKey: string }[] = [
 
 /** Asked after every finished session. Presets close the sheet. "Any other" asks for a note. */
 export function SessionFeedbackModal({ visible, onClose, onSelect }: Props) {
-  const { t } = useTranslation();
+  const { t } = useRoleT();
   const insets = useSafeAreaInsets();
   const [otherOpen, setOtherOpen] = useState(false);
   const [note, setNote] = useState('');
